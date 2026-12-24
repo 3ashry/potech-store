@@ -1022,6 +1022,10 @@ input,select,textarea{font-family:inherit;}
 .info-page .info-sub{color:var(--ink-3);font-size:0.88rem;margin-bottom:32px;padding-bottom:20px;border-bottom:1px solid var(--line);}
 .info-section{margin-bottom:32px;}
 .info-section h2{font-size:1.1rem;font-weight:800;margin:0 0 12px;color:var(--brand);}
+.info-en{margin-top:36px;padding-top:24px;border-top:1px dashed var(--line);text-align:left;}
+.info-en h2{font-size:1.1rem;font-weight:800;margin:0 0 12px;color:var(--brand);}
+.info-en h3{font-size:0.98rem;font-weight:800;margin:18px 0 8px;}
+.info-en ul{padding-left:20px;padding-right:0;}
 .info-section p,.info-section li{font-size:0.95rem;line-height:1.8;color:var(--ink-2);}
 .info-section ul{padding-inline-start:20px;margin:8px 0;}
 .info-section li{margin-bottom:6px;}
@@ -1918,13 +1922,14 @@ const SiteFooter = ({ logoSrc, navigate }) => (
       <div className="foot-col">
         <h5>الدعم</h5>
         <ul>
-          <li onClick={()=>navigate("contact")}>تواصل معنا</li>
+          <li onClick={()=>navigate("info","about")}>من نحن · About us</li>
+          <li onClick={()=>navigate("contact")}>تواصل معنا · Contact us</li>
           <li onClick={()=>navigate("info","loyalty")}>بطاقة الولاء 🎁</li>
-          <li onClick={()=>navigate("info","shipping")}>الشحن والتوصيل</li>
-          <li onClick={()=>navigate("info","returns")}>الاستبدال والاسترجاع</li>
+          <li onClick={()=>navigate("info","shipping")}>الشحن والتوصيل · Shipping</li>
+          <li onClick={()=>navigate("info","returns")}>الاسترجاع والإلغاء · Refunds</li>
           <li onClick={()=>navigate("info","warranty")}>ضمان الأدوات</li>
-          <li onClick={()=>navigate("info","privacy")}>سياسة الخصوصية</li>
-          <li onClick={()=>navigate("info","terms")}>الشروط والأحكام</li>
+          <li onClick={()=>navigate("info","privacy")}>سياسة الخصوصية · Privacy</li>
+          <li onClick={()=>navigate("info","terms")}>الشروط والأحكام · Terms</li>
         </ul>
       </div>
       <div className="foot-col foot-news">
@@ -1938,7 +1943,9 @@ const SiteFooter = ({ logoSrc, navigate }) => (
       <span className="foot-links">
         <span onClick={()=>navigate("info","privacy")}>سياسة الخصوصية</span>
         <span onClick={()=>navigate("info","terms")}>الشروط والأحكام</span>
-        <span onClick={()=>navigate("info","returns")}>سياسة الإرجاع</span>
+        <span onClick={()=>navigate("info","returns")}>سياسة الاسترجاع والإلغاء</span>
+        <span onClick={()=>navigate("info","shipping")}>سياسة الشحن</span>
+        <span onClick={()=>navigate("info","about")}>من نحن</span>
         <span onClick={()=>navigate("contact")}>تواصل معنا</span>
       </span>
     </div></div>
@@ -3126,54 +3133,152 @@ const INFO_PAGES = {
       </>
     )
   },
+  about: {
+    title: "من نحن",
+    titleEn: "About Us",
+    icon: "🏷️",
+    content: (
+      <>
+        <div className="info-highlight"><b>بروتيك (Protech)</b> متجر إلكتروني مصري متخصص في العِدد والأدوات الكهربائية واليدوية الأصلية من ماركات <b>TOTAL</b> و <b>WADFOW</b>.</div>
+        <div className="info-section">
+          <h2>إحنا مين</h2>
+          <p>بدأنا بروتيك عشان نوصّل للحرفي والمهندس وصاحب البيت عِدّة أصلية بسعر عادل، من غير لف على المحلات. كل منتجاتنا أصلية ١٠٠٪ ومن المستورد المعتمد للماركات في مصر، وعليها ضمان على العيوب الصناعية.</p>
+        </div>
+        <div className="info-section">
+          <h2>إيه اللي بنقدمه</h2>
+          <ul>
+            <li>شنيور، صواريخ، أدوات بطارية، عدد يدوية، أدوات قياس، أدوات سلامة، أدوات حدائق، وأطقم عدة كاملة.</li>
+            <li>أسعار واضحة بالجنيه المصري على كل منتج.</li>
+            <li>توصيل لكل محافظات مصر (ما عدا شمال سيناء) مع إمكانية فتح الشحنة ومعاينتها قبل الدفع.</li>
+            <li>دعم وخدمة عملاء على واتساب والتليفون.</li>
+          </ul>
+        </div>
+        <div className="info-section">
+          <h2>مكاننا وبياناتنا</h2>
+          <p>الإسكندرية، مصر · هاتف/واتساب: <a href={`tel:+${WHATSAPP_NUMBER}`} style={{color:"var(--brand)"}}>٠١٠٣٤٤٨٢٠٧١</a> · البريد: <a href={`mailto:${CONTACT_EMAIL}`} style={{color:"var(--brand)"}}>{CONTACT_EMAIL}</a></p>
+        </div>
+        <div className="info-en" dir="ltr" lang="en">
+          <h2>About Protech</h2>
+          <p><b>Protech</b> is an Egyptian online store selling original <b>TOTAL</b> and <b>WADFOW</b> power tools, cordless tools, hand tools, measuring and safety equipment, garden tools and tool sets.</p>
+          <ul>
+            <li>100% original products supplied through the brands' authorised importer in Egypt, with a manufacturer's warranty against manufacturing defects.</li>
+            <li>Clear prices in Egyptian Pounds (EGP) on every product.</li>
+            <li>Delivery to all Egyptian governorates except North Sinai; customers may open and inspect the parcel before paying.</li>
+            <li>Customer support by WhatsApp, phone and email.</li>
+          </ul>
+          <p><b>Business location:</b> Alexandria, Egypt · <b>Phone/WhatsApp:</b> +20 103 448 2071 · <b>Email:</b> {CONTACT_EMAIL}</p>
+        </div>
+      </>
+    )
+  },
   shipping: {
     title: "الشحن والتوصيل",
+    titleEn: "Delivery & Shipping Policy",
     icon: "🚚",
     content: (
       <>
-        <div className="info-highlight">نوصّل لجميع محافظات مصر خلال <b>٣ إلى ٤ أيام عمل</b> من تأكيد الطلب.</div>
+        <div className="info-highlight">نوصّل خلال <b>يومين عمل</b> للقاهرة والجيزة والإسكندرية، و<b>٣ إلى ٤ أيام عمل</b> لباقي المحافظات من تأكيد الطلب.</div>
+        <div className="info-section">
+          <h2>مناطق التوصيل</h2>
+          <p>نوصّل لجميع محافظات مصر <b>ما عدا شمال سيناء</b>.</p>
+        </div>
         <div className="info-section">
           <h2>تكلفة الشحن</h2>
-          <p>يُحسب سعر الشحن حسب المحافظة عند إتمام الطلب.</p>
+          <p>تُحسب تكلفة الشحن حسب المحافظة ووزن وحجم الطلب، وتظهر لك بوضوح في صفحة إتمام الطلب <b>قبل</b> تأكيده. بعض المنتجات والعروض شحنها مجاني.</p>
         </div>
         <div className="info-section">
-          <h2>شريك التوصيل</h2>
-          <p>نعمل مع شركة <b>أرامكس (Aramex)</b> للشحن. هيوصلك رقم الشحنة على واتساب، وتقدر تتابعها من هنا: <a href={TRACK_URL()} target="_blank" rel="noreferrer" style={{color:"var(--brand)"}}>aramex.com</a></p>
+          <h2>شركة الشحن والتتبع</h2>
+          <p>نشحن مع <b>أرامكس (Aramex)</b>. بعد تجهيز طلبك هيوصلك رقم الشحنة على واتساب وتقدر تتابعها من <a href={TRACK_URL()} target="_blank" rel="noreferrer" style={{color:"var(--brand)"}}>موقع أرامكس</a>.</p>
         </div>
         <div className="info-section">
-          <h2>ملاحظات التوصيل</h2>
+          <h2>الدفع والاستلام</h2>
           <ul>
-            <li>سيتواصل معك مندوب التوصيل قبل الوصول.</li>
-            <li>في حالة غيابك وقت التوصيل، يحاول المندوب مرتين قبل إعادة الطلب.</li>
+            <li>الدفع عند الاستلام متاح لكل الطلبات، والدفع الإلكتروني متاح عند توفره في صفحة الطلب.</li>
+            <li>من حقك <b>تفتح الشحنة وتعاينها قبل الدفع</b>.</li>
+            <li>المندوب بيتواصل معاك قبل الوصول، ولو ماقدرش يوصلك بيحاول تاني قبل ما الشحنة ترجع.</li>
             <li>يرجى التأكد من صحة العنوان ورقم الهاتف عند الطلب.</li>
+          </ul>
+        </div>
+        <div className="info-en" dir="ltr" lang="en">
+          <h2>Delivery & Shipping Policy</h2>
+          <ul>
+            <li><b>Delivery time:</b> 2 business days to Cairo, Giza and Alexandria; 3–4 business days to other governorates, counted from order confirmation.</li>
+            <li><b>Coverage:</b> all Egyptian governorates except North Sinai.</li>
+            <li><b>Shipping fees:</b> calculated by governorate and the order's weight/size, and shown in EGP at checkout before you confirm. Some products and offers ship free.</li>
+            <li><b>Courier & tracking:</b> orders ship with Aramex; the tracking number is sent by WhatsApp once the order is prepared.</li>
+            <li><b>Payment on delivery:</b> cash on delivery is available on all orders; online payment where offered at checkout. You may open and inspect the parcel before paying.</li>
+            <li>The courier calls before arrival and re-attempts delivery if you can't be reached.</li>
           </ul>
         </div>
       </>
     )
   },
   returns: {
-    title: "الاستبدال والاسترجاع",
+    title: "الاسترجاع والإلغاء والاسترداد",
+    titleEn: "Refund & Cancellation Policy",
     icon: "↩️",
     content: (
       <>
-        <div className="info-highlight">يحق للعميل استبدال أو إرجاع المنتج خلال <b>٧ أيام</b> من تاريخ الاستلام.</div>
+        <div className="info-highlight">تقدر تلغي طلبك مجاناً في أي وقت قبل الشحن، وتقدر تسترجع أو تستبدل المنتج خلال <b>١٤ يوم</b> من الاستلام.</div>
         <div className="info-section">
-          <h2>شروط الإرجاع</h2>
+          <h2>إلغاء الطلب</h2>
           <ul>
-            <li>أن يكون المنتج في حالته الأصلية غير مستخدم.</li>
-            <li>أن يكون معه الفاتورة والتغليف الأصلي.</li>
-            <li>لا يُقبل الإرجاع في حالة المنتجات التالفة بسبب سوء الاستخدام.</li>
+            <li><b>قبل الشحن:</b> الإلغاء مجاني تماماً. ابعتلنا على واتساب أو كلمنا أو اضغط "إلغاء" في رسالة تأكيد الطلب.</li>
+            <li><b>بعد الشحن:</b> تقدر ترفض الاستلام عند المندوب بعد معاينة الشحنة.</li>
+            <li>لو كنت دفعت أونلاين وألغيت قبل الشحن، بنرجعلك المبلغ كامل.</li>
           </ul>
         </div>
         <div className="info-section">
-          <h2>كيفية الإرجاع</h2>
-          <p>للتواصل بخصوص الإرجاع أو الاستبدال، راسلنا على واتساب: <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{color:"var(--brand)"}}>٠١٠٣٤٤٨٢٠٧١</a></p>
+          <h2>الاسترجاع والاستبدال</h2>
+          <ul>
+            <li>خلال <b>١٤ يوم</b> من الاستلام، بشرط أن يكون المنتج غير مستخدم وفي حالته وتغليفه الأصلي ومعاه الفاتورة.</li>
+            <li>المنتج <b>المعيب أو التالف أو المختلف عن طلبك</b>: بنستبدله أو نرجعلك ثمنه كامل ومصاريف الشحن علينا (خلال ٣٠ يوم من الاستلام للعيوب).</li>
+            <li>الاسترجاع لتغيير الرأي: مصاريف شحن الإرجاع على العميل.</li>
+            <li>لا يُقبل الإرجاع في حالة التلف الناتج عن سوء الاستخدام. العيوب الصناعية بعد ذلك يغطيها <b>ضمان الأدوات</b>.</li>
+          </ul>
+        </div>
+        <div className="info-section">
+          <h2>استرداد المبلغ</h2>
+          <ul>
+            <li>بعد استلام المنتج المرتجع ومعاينته، نرجع المبلغ خلال <b>٧ إلى ١٤ يوم عمل</b>.</li>
+            <li><b>الدفع الإلكتروني:</b> المبلغ يرجع لنفس الكارت أو وسيلة الدفع (مدة ظهوره في حسابك تعتمد على البنك).</li>
+            <li><b>الدفع عند الاستلام:</b> المبلغ يرجع بتحويل على محفظة إلكترونية أو إنستاباي أو حساب بنكي باسمك.</li>
+            <li>مصاريف الشحن الأصلية بترجع لو المنتج معيب أو تالف أو مختلف عن طلبك.</li>
+          </ul>
+        </div>
+        <div className="info-section">
+          <h2>إزاي تطلب إلغاء أو استرجاع</h2>
+          <p>واتساب/تليفون: <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{color:"var(--brand)"}}>٠١٠٣٤٤٨٢٠٧١</a> · البريد: <a href={`mailto:${CONTACT_EMAIL}`} style={{color:"var(--brand)"}}>{CONTACT_EMAIL}</a> — ابعت رقم الطلب وسبب الإلغاء أو الاسترجاع.</p>
+        </div>
+        <div className="info-en" dir="ltr" lang="en">
+          <h2>Refund & Cancellation Policy</h2>
+          <h3>Cancellation</h3>
+          <ul>
+            <li><b>Before shipping:</b> cancel free of charge at any time by WhatsApp, phone or email, or with the "Cancel" button in the order confirmation message. Online payments are refunded in full.</li>
+            <li><b>After shipping:</b> you may inspect the parcel and refuse it at delivery.</li>
+          </ul>
+          <h3>Returns & exchanges</h3>
+          <ul>
+            <li>Within <b>14 days</b> of delivery, for unused items in their original condition and packaging, with the invoice.</li>
+            <li><b>Defective, damaged or wrong items</b> are exchanged or fully refunded at our cost (defects reported within 30 days of delivery); later manufacturing defects are covered by the product warranty.</li>
+            <li>For change-of-mind returns, the return shipping cost is paid by the customer.</li>
+            <li>Damage caused by misuse is not accepted for return.</li>
+          </ul>
+          <h3>Refunds</h3>
+          <ul>
+            <li>Refunds are issued within <b>7–14 business days</b> after we receive and inspect the returned item.</li>
+            <li><b>Online payments:</b> refunded to the original card or payment method (the time to appear depends on your bank).</li>
+            <li><b>Cash on delivery:</b> refunded by mobile wallet, InstaPay or bank transfer to the customer.</li>
+            <li>Original shipping fees are refunded when the item was defective, damaged or not as ordered.</li>
+          </ul>
+          <p><b>To request a cancellation or return:</b> WhatsApp/phone +20 103 448 2071 or email {CONTACT_EMAIL}, with your order number.</p>
         </div>
       </>
     )
   },
   warranty: {
     title: "ضمان الأدوات",
+    titleEn: "Product Warranty",
     icon: "🔧",
     content: (
       <>
@@ -3197,30 +3302,70 @@ const INFO_PAGES = {
           <h2>تفعيل الضمان</h2>
           <p>لتفعيل الضمان، احتفظ بالفاتورة وتواصل معنا عبر واتساب على <a href={WHATSAPP_LINK} target="_blank" rel="noreferrer" style={{color:"var(--brand)"}}>٠١٠٣٤٤٨٢٠٧١</a></p>
         </div>
+        <div className="info-en" dir="ltr" lang="en">
+          <h2>Product Warranty</h2>
+          <p>All products are 100% original. TOTAL and WADFOW products carry a 6-month warranty against manufacturing defects. The warranty does not cover misuse, accidents, unsuitable use, or repairs/modifications by unauthorised parties. Keep your invoice and contact us on WhatsApp +20 103 448 2071 to make a claim.</p>
+        </div>
       </>
     )
   },
   privacy: {
     title: "سياسة الخصوصية",
+    titleEn: "Privacy Policy",
     icon: "🔒",
     content: (
       <>
-        <div className="info-section"><h2>البيانات التي نجمعها</h2><p>نجمع فقط البيانات الضرورية لإتمام طلبك: الاسم، رقم الهاتف، والعنوان.</p></div>
-        <div className="info-section"><h2>كيف نستخدم بياناتك</h2><ul><li>تأكيد الطلبات والتواصل معك بشأنها.</li><li>تنسيق عملية التوصيل مع شركة الشحن.</li><li>إرسال عروض وتخفيضات إذا وافقت على ذلك.</li></ul></div>
-        <div className="info-section"><h2>مشاركة البيانات</h2><p>لا نشارك بياناتك مع أي طرف ثالث خارج نطاق خدمة التوصيل. بياناتك محمية ومحفوظة بشكل آمن.</p></div>
-        <div className="info-section"><h2>موافقتك</h2><p>بإتمام طلبك على موقعنا، فأنت توافق على سياسة الخصوصية هذه.</p></div>
+        <div className="info-section"><h2>البيانات اللي بنجمعها</h2><ul>
+          <li>بيانات الطلب: الاسم، رقم الهاتف (ورقم احتياطي لو أضفته)، العنوان والمحافظة، والمنتجات المطلوبة.</li>
+          <li>بيانات تقنية بسيطة لتحسين الموقع والإعلانات (زي الكوكيز وأدوات القياس مثل Meta Pixel).</li>
+          <li><b>بيانات الكارت</b> في الدفع الإلكتروني بتتم معالجتها بالكامل عند شركة الدفع المرخصة — إحنا <b>مش بنشوف ولا بنحفظ</b> رقم الكارت.</li>
+        </ul></div>
+        <div className="info-section"><h2>بنستخدم بياناتك في إيه</h2><ul>
+          <li>تأكيد طلبك وتجهيزه وتوصيله والتواصل معاك بخصوصه (واتساب/تليفون).</li>
+          <li>خدمة العملاء والضمان والاسترجاع.</li>
+          <li>تحسين الموقع، وإرسال عروض لو وافقت — وتقدر توقفها في أي وقت.</li>
+        </ul></div>
+        <div className="info-section"><h2>مشاركة البيانات</h2><p>بنشارك البيانات اللازمة فقط مع: شركة الشحن (أرامكس) لتوصيل الطلب، وشركة الدفع لإتمام الدفع الإلكتروني، وواتساب لإرسال رسائل الطلب. <b>مش بنبيع بياناتك</b> لأي جهة.</p></div>
+        <div className="info-section"><h2>الحفظ والحماية</h2><p>بنحفظ بيانات الطلبات طول المدة اللازمة لخدمتك وللأغراض المحاسبية والقانونية، على أنظمة محمية ووصول محدود.</p></div>
+        <div className="info-section"><h2>حقوقك</h2><p>تقدر تطلب الاطلاع على بياناتك أو تصحيحها أو حذفها بمراسلتنا على <a href={`mailto:${CONTACT_EMAIL}`} style={{color:"var(--brand)"}}>{CONTACT_EMAIL}</a>.</p></div>
+        <div className="info-section"><h2>موافقتك</h2><p>باستخدامك للموقع وإتمام طلبك، فأنت توافق على سياسة الخصوصية دي.</p></div>
+        <div className="info-en" dir="ltr" lang="en">
+          <h2>Privacy Policy</h2>
+          <ul>
+            <li><b>What we collect:</b> your name, phone number(s), delivery address and governorate, and the items ordered; basic technical data (cookies and measurement tools such as Meta Pixel) to improve the site and our ads.</li>
+            <li><b>Card payments:</b> card details are processed entirely by our licensed payment provider. We never see or store full card numbers.</li>
+            <li><b>How we use it:</b> to confirm, prepare and deliver your order, contact you about it by WhatsApp or phone, provide support, warranty and returns, improve the site, and send offers if you agree (you can opt out at any time).</li>
+            <li><b>Sharing:</b> only what is needed, with our courier (Aramex), our payment provider and WhatsApp for order messages. We do not sell your data.</li>
+            <li><b>Retention & security:</b> order data is kept as long as needed to serve you and for accounting/legal purposes, on secured systems with restricted access.</li>
+            <li><b>Your rights:</b> request access, correction or deletion of your data by emailing {CONTACT_EMAIL}.</li>
+          </ul>
+        </div>
       </>
     )
   },
   terms: {
     title: "الشروط والأحكام",
+    titleEn: "Terms & Conditions",
     icon: "📄",
     content: (
       <>
-        <div className="info-section"><h2>عن بروتيك</h2><p>بروتيك هي المتجر الإلكتروني الرسمي للوكيل المعتمد لماركات Total و Wadfow في مصر.</p></div>
-        <div className="info-section"><h2>الأسعار</h2><p>الأسعار المعروضة بالجنيه المصري وقابلة للتغيير دون إشعار مسبق. السعر المعتمد هو السعر وقت تأكيد الطلب.</p></div>
-        <div className="info-section"><h2>تأكيد الطلب</h2><p>يُعتبر الطلب مؤكداً بعد التواصل الهاتفي أو عبر الواتساب من فريق بروتيك.</p></div>
-        <div className="info-section"><h2>استخدام الموقع</h2><p>باستخدامك لهذا الموقع فأنت توافق على هذه الشروط والأحكام. يحق لبروتيك تعديل هذه الشروط في أي وقت.</p></div>
+        <div className="info-section"><h2>عن بروتيك</h2><p>بروتيك متجر إلكتروني مصري لبيع منتجات Total و Wadfow الأصلية. مقرنا الإسكندرية، مصر.</p></div>
+        <div className="info-section"><h2>الأسعار</h2><p>كل الأسعار معروضة <b>بالجنيه المصري (EGP)</b> وقابلة للتغيير دون إشعار مسبق. السعر المعتمد هو السعر وقت تأكيد الطلب، وتكلفة الشحن بتظهر قبل التأكيد.</p></div>
+        <div className="info-section"><h2>الدفع</h2><p>الدفع عند الاستلام، أو الدفع الإلكتروني عند توفره في صفحة الطلب.</p></div>
+        <div className="info-section"><h2>تأكيد الطلب</h2><p>يُعتبر الطلب مؤكداً بعد تأكيده من العميل عبر الواتساب أو التليفون من فريق بروتيك.</p></div>
+        <div className="info-section"><h2>الإلغاء والاسترجاع والشحن</h2><p>تخضع الطلبات لـ <b>سياسة الاسترجاع والإلغاء</b> و<b>سياسة الشحن والتوصيل</b> المنشورة على الموقع.</p></div>
+        <div className="info-section"><h2>استخدام الموقع</h2><p>باستخدامك لهذا الموقع فأنت توافق على هذه الشروط والأحكام. يحق لبروتيك تعديلها في أي وقت، وتسري التعديلات من تاريخ نشرها.</p></div>
+        <div className="info-en" dir="ltr" lang="en">
+          <h2>Terms & Conditions</h2>
+          <ul>
+            <li>Protech is an Egyptian online store for original TOTAL and WADFOW products, based in Alexandria, Egypt.</li>
+            <li>All prices are in <b>Egyptian Pounds (EGP)</b> and may change without notice; the price at order confirmation applies, and shipping fees are shown before you confirm.</li>
+            <li>Payment: cash on delivery, or online payment where offered at checkout.</li>
+            <li>An order is confirmed once the customer confirms it by WhatsApp or phone with the Protech team.</li>
+            <li>Orders are subject to our published Refund & Cancellation Policy and Delivery & Shipping Policy.</li>
+            <li>Protech may update these terms at any time; changes apply from the date they are published.</li>
+          </ul>
+        </div>
       </>
     )
   },
@@ -3265,6 +3410,12 @@ const ContactPage = ({ navigate }) => (
 
 const InfoPage = ({ pageKey, navigate }) => {
   const page = INFO_PAGES[pageKey];
+  useEffect(() => {
+    if (!page) return;
+    const prev = document.title;
+    document.title = `${page.title}${page.titleEn ? ' · ' + page.titleEn : ''} | Protech بروتيك`;
+    return () => { document.title = prev; };
+  }, [pageKey]);
   if(!page) return null;
   return (
     <div className="info-page">
@@ -3273,9 +3424,12 @@ const InfoPage = ({ pageKey, navigate }) => {
       </button>
       <div style={{display:"flex",alignItems:"center",gap:12,marginBottom:8}}>
         <span style={{fontSize:32}}>{page.icon}</span>
-        <h1>{page.title}</h1>
+        <div>
+          <h1>{page.title}</h1>
+          {page.titleEn && <div dir="ltr" style={{color:"var(--ink-3)",fontWeight:700,fontSize:"1rem",textAlign:"right"}}>{page.titleEn}</div>}
+        </div>
       </div>
-      <div className="info-sub">آخر تحديث: أبريل ٢٠٢٦ • بروتيك للأدوات المهنية</div>
+      <div className="info-sub">آخر تحديث: ديسمبر ٢٠٢٦ · Last updated: December 2026 • بروتيك · Protech</div>
       {page.content}
       <div style={{background:"var(--brand-soft)",borderRadius:"var(--radius-md)",padding:"20px 24px",marginTop:32,display:"flex",alignItems:"center",gap:14}}>
         <Icon name="chat" size={24}/>

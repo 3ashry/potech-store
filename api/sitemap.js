@@ -13,10 +13,11 @@ export default async function handler(req, res) {
     { loc: `${SITE}/`, pri: '1.0', freq: 'daily' },
     { loc: `${SITE}/shop`, pri: '0.9', freq: 'daily' },
     { loc: `${SITE}/contact`, pri: '0.5', freq: 'monthly' },
+    ...['about', 'shipping', 'returns', 'warranty', 'privacy', 'terms'].map(k => ({ loc: `${SITE}/info/${k}`, pri: '0.4', freq: 'monthly' })),
     ...CATS.map(c => ({ loc: `${SITE}/shop?category=${c}`, pri: '0.7', freq: 'weekly' })),
   ];
   try {
-    const r = await fetch(`${SB_URL}/rest/v1/products?select=code&limit=5000`, {
+    const r = await fetch(`${SB_URL}/rest/v1/store_products?select=code&limit=5000`, {
       headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
     });
     const rows = await r.json().catch(() => []);
