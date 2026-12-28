@@ -3219,12 +3219,13 @@ const INFO_PAGES = {
     icon: "↩️",
     content: (
       <>
-        <div className="info-highlight">تقدر تلغي طلبك مجاناً في أي وقت قبل الشحن، وتقدر تسترجع أو تستبدل المنتج خلال <b>١٤ يوم</b> من الاستلام.</div>
+        <div className="info-highlight">تقدر تلغي طلبك مجاناً في أي وقت قبل الشحن. بعد الشحن أو عند رفض الاستلام بيتحمل العميل مصاريف الشحن — إلا لو المنتج مختلف عن طلبك أو فيه عيب. وتقدر تسترجع أو تستبدل المنتج خلال <b>١٤ يوم</b> من الاستلام.</div>
         <div className="info-section">
           <h2>إلغاء الطلب</h2>
           <ul>
             <li><b>قبل الشحن:</b> الإلغاء مجاني تماماً. ابعتلنا على واتساب أو كلمنا أو اضغط "إلغاء" في رسالة تأكيد الطلب.</li>
-            <li><b>بعد الشحن:</b> تقدر ترفض الاستلام عند المندوب بعد معاينة الشحنة.</li>
+            <li><b>بعد الشحن:</b> تقدر ترفض الاستلام عند المندوب بعد معاينة الشحنة، وفي حالة الإلغاء بعد الشحن أو رفض الاستلام <b>بيتحمل العميل مصاريف الشحن</b>.</li>
+            <li><b>استثناء:</b> لو وصلك منتج مختلف عن اللي طلبته أو فيه عيب، الشحن علينا بالكامل.</li>
             <li>لو كنت دفعت أونلاين وألغيت قبل الشحن، بنرجعلك المبلغ كامل.</li>
           </ul>
         </div>
@@ -3255,7 +3256,8 @@ const INFO_PAGES = {
           <h3>Cancellation</h3>
           <ul>
             <li><b>Before shipping:</b> cancel free of charge at any time by WhatsApp, phone or email, or with the "Cancel" button in the order confirmation message. Online payments are refunded in full.</li>
-            <li><b>After shipping:</b> you may inspect the parcel and refuse it at delivery.</li>
+            <li><b>After shipping:</b> you may inspect the parcel and refuse it at delivery. If an order is cancelled after shipping or refused at delivery, <b>the customer pays the shipping cost</b>.</li>
+            <li><b>Exception:</b> if you received a different product from what you ordered, or a defective one, we cover the shipping cost in full.</li>
           </ul>
           <h3>Returns & exchanges</h3>
           <ul>
