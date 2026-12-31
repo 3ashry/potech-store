@@ -3886,12 +3886,11 @@ window.history.pushState({ page: "cart" }, "", "/cart");
   return (
     <>
       <style>{CSS + RD_CSS}</style>
-      <div className="rd">
-        <RHeader variant={page === "home" ? "home" : "inner"} cartCount={cartCount} onCart={openCart}
-          onAccount={() => navigate("orders")} onMenu={() => setMenuOpen(true)}
-          onBack={(to) => (to === "home" ? navigate("home") : goBack())}
-          onSearch={(q) => navigate("shop", { search: q })}/>
-      </div>
+      <RHeader variant={page === "home" ? "home" : "inner"} cartCount={cartCount} onCart={openCart}
+        onAccount={() => navigate("orders")} onMenu={() => setMenuOpen(true)}
+        onBack={(to) => (to === "home" ? navigate("home") : goBack())}
+        onSearch={(q) => navigate("shop", { search: q })}
+        navigate={navigate} activeCat={page === "shop" ? (pageData?.category || null) : null} whatsappLink={WHATSAPP_LINK}/>
       <FlashCountdownBanner settings={settings} page={page} navigate={navigate}/>
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} navigate={navigate} products={products}/>
       {productsStatus === "error" && !products.length && (
@@ -3911,7 +3910,7 @@ window.history.pushState({ page: "cart" }, "", "/cart");
       {page==="info" && <InfoPage pageKey={pageData} navigate={navigate}/>}
       {page==="contact" && <ContactPage navigate={navigate}/>}
 
-      <RFooter navigate={navigate}/>
+      <RFooter navigate={navigate} whatsappLink={WHATSAPP_LINK} fbPage={settings?.fb_page_url?.value || null}/>
       {showBottomNav && <div className="rd"><BottomNav page={page} cartCount={cartCount} navigate={navigate} onCart={openCart} whatsappLink={WHATSAPP_LINK}/></div>}
 
       <CartDrawer open={cartOpen} items={cart} onClose={()=>{

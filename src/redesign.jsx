@@ -216,45 +216,110 @@ body.rd-body{background:#FAF8F5}
 .rd-menu button.mi{display:flex;width:100%;align-items:center;justify-content:space-between;background:none;border:0;padding:11px 16px;font-size:14px;font-weight:700;color:var(--ink);text-align:right}
 .rd-menu button.mi span{font-size:11.5px;color:#999;font-weight:600}
 .rd-menu button.mi:hover{background:var(--bg)}
-/* floating WhatsApp: desktop only (phones use the bottom navigation) */
+/* floating WhatsApp bubble is off: phones have the bottom bar, laptops the WhatsApp link in the menu bar */
 .rd-wa-float{display:none !important}
-@media (min-width:900px){
-  .rd-wa-float{display:flex !important}
-  .rd-nav,.rd-navpad{display:none}
-  .rd-hdr{padding:8px 24px 12px}
-  /* laptop: logo on the right and bigger; menu/back + account + cart on the left */
-  .rd-hrow{height:62px;gap:10px}
-  .rd-hrow .rd-logo{position:static;transform:none;height:52px}
-  .rd-hrow > a{order:0}
-  .rd-hrow .rd-icons{order:1;margin-inline-start:auto}
-  .rd-hrow > .rd-ib{order:2}
-  .rd-hrow .rd-title{position:static;transform:none;order:0}
-  .rd-hdr .rd-search{max-width:640px;margin:6px auto 0}
-  .rd-sec{padding:6px 24px 4px}
-  .rd-hero,.rd-p20{margin-left:24px;margin-right:24px;width:calc(100% - 48px)}
-  .rd-rate,.rd-help{margin-left:24px;margin-right:24px}
-  .rd-hero{min-height:220px;padding:24px}.rd-hero h2{font-size:26px}.rd-hero img{max-height:190px}
-  .rd-p20{min-height:190px;padding:22px 24px}.rd-p20 h4{font-size:22px}.rd-p20 .rd-pp{font-size:14px}.rd-p20 .rd-pp b{font-size:24px}
-  .rd-p20 img{max-height:150px;max-width:30%;left:40px}
-  .rd-cg{grid-template-columns:repeat(8,1fr)}
-  .rd-cgc{width:84px;height:84px}.rd-cgc img{max-width:62px;max-height:60px}
-  .rd-grid{grid-template-columns:repeat(4,1fr);gap:14px}
-  .rd-card .im{height:180px}.rd-card .im img{max-height:150px}
-  .rd-rail{margin:0;padding:0 0 4px}
-  .rd-rc{width:184px}.rd-rc .im{height:130px}.rd-rc .im img{max-height:116px}
-  .rd-why{grid-template-columns:repeat(3,1fr)}
-  .rd-vid{width:150px;height:240px}
+.rd-strip i,.rd-strip em,.rd-help a em{font-style:normal}
+.rd-dh{display:none}
+@media (max-width:899px){
+  .rd-dk{display:none !important}
+  .rd-rc .rd-stock{display:none}
+  .rd-home .rd-best > :nth-child(n+5){display:none}
 }
-@media (min-width:1100px){.rd-grid{grid-template-columns:repeat(5,1fr)}}
+/* ── laptop / desktop (content width 1280px) ── */
+@media (min-width:900px){
+  .rd-mo{display:none !important}
+  .rd-nav,.rd-navpad{display:none}
+  .rd-wrap{max-width:1328px;padding:0 24px}
+  .rd-hdr{padding:0}
+  .rd-dh{display:block}
+  .rd-dbar .rd-wrap{display:flex;align-items:center;gap:28px;height:74px}
+  .rd-dbar .rd-logo{height:46px;display:block}
+  .rd-dsearch{flex:1;height:46px;background:#fff;border-radius:12px;display:flex;align-items:center;gap:10px;padding-inline:16px 6px;color:#999}
+  .rd-dsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-family:inherit;font-size:14.5px;font-weight:600;color:var(--ink)}
+  .rd-dsearch input::placeholder{color:#9a9a9a}
+  .rd-dsearch button{height:34px;padding:0 22px;border:0;border-radius:9px;background:var(--o);color:#fff;font-size:14px;font-weight:800}
+  .rd-dact{display:flex;gap:20px;flex:none}
+  .rd-dact button{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;font-weight:800;padding:0}
+  .rd-dnavbar{background:#fff;border-bottom:1px solid var(--line);color:var(--ink)}
+  .rd-dnavbar .rd-wrap{display:flex;align-items:center;gap:8px;height:52px}
+  .rd-dall{flex:none;height:38px;padding:0 16px;border:0;border-radius:10px;background:var(--ink);color:#fff;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800}
+  .rd-dlinks{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .rd-dlinks::-webkit-scrollbar{display:none}
+  .rd-dlinks button{flex:none;background:none;border:0;padding:8px 11px;font-size:14px;font-weight:800;color:var(--ink);white-space:nowrap;border-radius:8px}
+  .rd-dlinks button:hover,.rd-dlinks button.rd-on{color:var(--o)}
+  .rd a.rd-dwa{flex:none;color:var(--wa);font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .rd-strip{font-size:13px;gap:56px;padding:11px 10px}
+  .rd-sec{padding:0}
+  .rd-sh{margin:40px 0 16px}.rd-sh h3{font-size:24px}.rd-sh button,.rd-sh a{font-size:14px}
+  .rd-dhero{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin-top:22px}
+  .rd-dhero.one{grid-template-columns:1fr}
+  .rd-dhero.one .rd-dside{flex-direction:row}
+  .rd-dhero .rd-hero{margin:0;width:100%;min-height:344px;padding:40px;border-radius:20px}
+  .rd-dhero .rd-hero .k{font-size:15px}
+  .rd-dhero .rd-hero h2{font-size:34px;max-width:50%;line-height:1.3}
+  .rd-dhero .rd-hero .s{font-size:14px;max-width:46%;margin-top:10px;line-height:1.7}
+  .rd-dhero .rd-hero .p{font-size:40px;margin-top:16px}.rd-dhero .rd-hero .p small{font-size:16px}
+  .rd-dhero .rd-hero img{left:40px;max-height:290px;max-width:46%}
+  .rd-hero .go{display:inline-flex;align-items:center;gap:6px;margin-top:16px;background:var(--o);color:#fff;font-size:15px;font-weight:800;padding:10px 22px;border-radius:10px}
+  .rd-dside{display:flex;flex-direction:column;gap:18px}
+  .rd-dside > *{flex:1}
+  .rd-dside .rd-p20{margin:0;width:100%;min-height:0;padding:22px 24px;border-radius:20px}
+  .rd-dside .rd-p20 h4{font-size:21px;max-width:62%}
+  .rd-dside .rd-p20 .rd-pp{max-width:62%;font-size:13px}.rd-dside .rd-p20 .rd-pp b{font-size:21px}
+  .rd-dside .rd-p20 img{left:18px;max-height:104px;max-width:36%}
+  .rd a.rd-dhelp{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;align-items:center;gap:16px;color:var(--ink)}
+  .rd-dhelp .ic{width:48px;height:48px;border-radius:50%;background:var(--waL);color:var(--wa);display:flex;align-items:center;justify-content:center;flex:none}
+  .rd-dhelp b{display:block;font-size:19px;font-weight:800}.rd-dhelp span{font-size:13.5px;color:#666;font-weight:600}
+  .rd-cg{grid-template-columns:repeat(8,1fr);gap:14px}
+  .rd-cgi{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 8px 14px;transition:border-color .15s}
+  .rd-cgi:hover{border-color:var(--o)}
+  .rd-cgc{width:auto;height:96px;border:0;border-radius:0;background:none;margin-bottom:10px}
+  .rd-cgc{overflow:visible}.rd-cgc img{max-width:90%;max-height:92px}
+  .rd-cgi b{font-size:15px}.rd-cgi span{font-size:12px}
+  .rd-vids{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;overflow:visible}
+  .rd-vid{width:auto;height:306px;border-radius:16px}
+  .rd-vid img.cut{max-width:72%;max-height:200px}
+  .rd-vid .vt{font-size:15px;padding:44px 14px 14px}.rd-vid .vv{font-size:12px}
+  .rd-vid .pl{width:34px;height:34px;top:14px;right:14px}.rd-vid .fbb{width:28px;height:28px;top:14px;left:14px}
+  .rd-grid{grid-template-columns:repeat(5,1fr);gap:14px}
+  .rd-rail{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin:0;padding:0;overflow:visible}
+  .rd-home .rd-grid > :nth-child(n+6),.rd-home .rd-rail > :nth-child(n+6){display:none}
+  .rd-rc{width:auto}
+  .rd-card .im,.rd-rc .im{height:176px;padding:14px}.rd-card .im img,.rd-rc .im img{max-height:150px}
+  .rd-card .b{padding:10px 14px 14px}
+  .rd-card .nm,.rd-rc .nm{font-size:14px;height:42px;-webkit-line-clamp:2}
+  .rd-code{font-size:11px}
+  .rd-rc .rd-stock{display:flex}
+  .rd-pr b,.rd-rc .rd-pr b{font-size:19px}
+  .rd-add,.rd-rc .rd-add{width:36px;height:36px}
+  .rd-tag{top:12px;left:12px}
+  .rd-two{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  .rd-set{padding:20px;gap:24px}.rd-set img{width:140px;height:120px}.rd-set .sn{font-size:17px}.rd-set .sp b{font-size:24px}
+  .rd-why{grid-template-columns:1fr 1fr;gap:12px}
+  .rd-wy{display:flex;gap:14px;align-items:flex-start;padding:18px}
+  .rd-wy svg{margin:2px 0 0;flex:none}
+  .rd-wy b{font-size:15px}.rd-wy span{font-size:13px}
+  .rd-help{margin:40px 0 0;padding:28px 30px;border-radius:20px}
+  .rd-help b{font-size:22px}.rd-help span{font-size:15px}.rd-help a{font-size:15px;padding:12px 26px}
+  .rd-foot{text-align:right;padding:36px 0 32px;margin-top:44px}
+  .rd-dfoot{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:30px}
+  .rd-dfoot img{height:42px}
+  .rd-dfoot p{font-size:13.5px;line-height:1.9;margin:12px 0 0;max-width:380px;font-weight:600}
+  .rd-dfoot h6{font-size:15px;font-weight:800;margin:6px 0 14px}
+  .rd-dfoot button,.rd-dfoot a{display:block;background:none;border:0;color:#fff;font-size:13.5px;font-weight:600;padding:0;margin:0 0 10px;text-align:right}
+  .rd-dfoot button:hover,.rd-dfoot a:hover{text-decoration:underline}
+}
 `;
 
 // ── Header ───────────────────────────────────────────────────────────────
-export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart, onAccount, onMenu, onSearch }) {
+export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart, onAccount, onMenu, onSearch, navigate, activeCat, whatsappLink }) {
   const [q, setQ] = useState("");
   const submit = (e) => { e.preventDefault(); const v = q.trim(); if (v) onSearch?.(v); };
+  const home = (e) => { e.preventDefault(); onBack?.("home"); };
   return (
-    <header className="rd-hdr">
-      <div className="rd-wrap">
+    <header className="rd rd-hdr">
+      {/* phones */}
+      <div className="rd-wrap rd-mo">
         <div className="rd-hrow">
           {variant === "home" ? (
             <button className="rd-ib" aria-label="القائمة" onClick={onMenu}><RIcon n="menu" s={22}/></button>
@@ -263,7 +328,7 @@ export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart
           )}
           {title
             ? <div className="rd-title">{title}</div>
-            : <a href="/" onClick={(e) => { e.preventDefault(); onBack?.("home"); }}><img className="rd-logo" src={RD_LOGO_WHITE} alt="بروتيك Protech"/></a>}
+            : <a href="/" onClick={home}><img className="rd-logo" src={RD_LOGO_WHITE} alt="بروتيك Protech"/></a>}
           <div className="rd-icons">
             {variant === "home" && <button className="rd-ib soft" aria-label="طلباتي" onClick={onAccount}><RIcon n="user" s={18}/></button>}
             <button className="rd-ib soft" aria-label="السلة" onClick={onCart}>
@@ -278,6 +343,33 @@ export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart
           </form>
         )}
       </div>
+      {/* laptops: logo, wide search, account + cart; then a white category bar */}
+      <div className="rd-dh">
+        <div className="rd-dbar">
+          <div className="rd-wrap">
+            <a href="/" onClick={home}><img className="rd-logo" src={RD_LOGO_WHITE} alt="بروتيك Protech"/></a>
+            <form className="rd-dsearch" onSubmit={submit} role="search">
+              <RIcon n="search" s={18}/>
+              <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر بالاسم أو الكود… مثلاً TIDLI20668 أو شنيور 20 فولت" aria-label="بحث"/>
+              <button type="submit">بحث</button>
+            </form>
+            <div className="rd-dact">
+              <button onClick={onAccount}><RIcon n="user" s={22}/>حسابي</button>
+              <button onClick={onCart}><RIcon n="cart" s={22}/>السلة{cartCount > 0 ? ` (${cartCount})` : ""}</button>
+            </div>
+          </div>
+        </div>
+        <nav className="rd-dnavbar" aria-label="الأقسام">
+          <div className="rd-wrap">
+            <button className="rd-dall" onClick={onMenu}><RIcon n="menu" s={18}/>كل الأقسام</button>
+            <div className="rd-dlinks">
+              {RD_CATS.map(c => <button key={c.id} className={activeCat === c.id ? "rd-on" : ""} onClick={() => navigate?.("shop", { category: c.id })}>{c.label}</button>)}
+              <button className={activeCat === "offers" ? "rd-on" : ""} onClick={() => navigate?.("shop", { category: "offers" })}>العروض</button>
+            </div>
+            {whatsappLink && <a className="rd-dwa" href={whatsappLink} target="_blank" rel="noreferrer"><RIcon n="chat" s={17}/>اطلب على واتساب</a>}
+          </div>
+        </nav>
+      </div>
     </header>
   );
 }
@@ -285,9 +377,10 @@ export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart
 export function PromiseStrip() {
   return (
     <div className="rd-strip">
-      <span><RIcon n="cash" s={14}/> <b>الدفع عند الاستلام</b></span>·
-      <span><RIcon n="box" s={14}/> افتح قبل ما تدفع</span>·
-      <span><RIcon n="refresh" s={14}/> استبدال {RD_RETURN_DAYS} يوم</span>
+      <span><RIcon n="cash" s={14}/> <b>الدفع عند الاستلام</b></span><i className="rd-mo">·</i>
+      <span><RIcon n="box" s={14}/> <em className="rd-mo">افتح قبل ما تدفع</em><em className="rd-dk">افتح وعاين قبل ما تدفع</em></span><i className="rd-mo">·</i>
+      <span><RIcon n="refresh" s={14}/> استبدال <em className="rd-dk">خلال</em> {RD_RETURN_DAYS} يوم</span>
+      <span className="rd-dk"><RIcon n="truck" s={14}/> توصيل لكل مصر خلال 2–4 أيام</span>
     </div>
   );
 }
@@ -335,18 +428,20 @@ export function MenuDrawer({ open, onClose, navigate, products = [] }) {
 export function RProductCard({ p, kit, navigate, onAdd, rail = false }) {
   const img = rdImage(p, kit, rail ? 280 : 360);
   const volt = rdVolt(p);
+  // Laptop cards also tag corded tools "220V" and untagged items with the brand (as in the design).
+  const tag = volt || (p.category === "electric" ? "220V" : (p.brand || "TOTAL").toUpperCase());
   const st = rdStock(p);
   const price = rdPrice(p);
   const offer = p.is_offer && Number(p.offer_price) > 0 && Number(p.price) > Number(p.offer_price);
   return (
     <div className={`rd-card${rail ? " rd-rc" : ""}`} onClick={() => navigate("product", { product: p })} role="link" tabIndex={0}
       onKeyDown={(e) => { if (e.key === "Enter") navigate("product", { product: p }); }}>
-      {volt && <span className="rd-tag">{volt}</span>}
+      <span className={`rd-tag${volt ? "" : " rd-dk"}`}>{tag}</span>
       <div className="im">{img ? <img src={img} alt={rdName(p)} loading="lazy"/> : null}</div>
       <div className="b">
         <div className="rd-code">{(p.brand || "TOTAL").toUpperCase()} · {p.code}</div>
         <div className="nm">{rdName(p)}</div>
-        {!rail && <div className={`rd-stock${st.low ? " low" : ""}`}>{st.t}</div>}
+        <div className={`rd-stock${st.low ? " low" : ""}`}>{st.t}</div>
         <div className="rd-pr">
           <span>{offer && <s>{rdMoney(p.price)}</s>}<b>{rdMoney(price)}<small>ج.م</small></b></span>
           <button className="rd-add" aria-label="أضف للسلة" disabled={!st.ok}
@@ -371,7 +466,7 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
 
   const offer = products.find(p => p.is_featured && kit.canOrder(p)) || products.find(p => p.is_flash_offer && kit.canOrder(p));
   const pack20 = byCode.get("TFBCPK1012");
-  const best = kit.sortTopSelling(orderable, kit.PINNED_TOP_SELLING, ranked).slice(0, 4);
+  const best = kit.sortTopSelling(orderable, kit.PINNED_TOP_SELLING, ranked).slice(0, 5);
   const railBattery = orderable.filter(p => p.category === "battery");
   const railElectric = orderable.filter(p => p.category === "electric");
   const railCheap = orderable.filter(p => rdPrice(p) > 0 && rdPrice(p) < 100).sort((a, b) => rdPrice(a) - rdPrice(b));
@@ -391,8 +486,39 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
   ) : null;
 
   return (
-    <div className="rd rd-wrap">
+    <div className="rd rd-home">
       <PromiseStrip/>
+      <div className="rd-wrap">
+
+      {/* laptops: offer banner (2/3) beside the 20V banner and the WhatsApp card */}
+      <div className="rd-dk">
+        <div className={`rd-dhero${offer ? "" : " one"}`}>
+          {offer && (
+            <button className="rd-hero" onClick={() => navigate("product", { product: offer })}>
+              <span className="k">عرض الشهر</span>
+              <h2>{rdName(offer)}</h2>
+              {shortIncludes(offer) && <div className="s">{shortIncludes(offer)}</div>}
+              <div className="p">{offer.is_offer && Number(offer.offer_price) > 0 && <s>{rdMoney(offer.price)}</s>}{rdMoney(rdPrice(offer))} <small>ج.م</small></div>
+              <span className="go">شوف العرض <RIcon n="chevL" s={16}/></span>
+              {rdImage(offer, kit, 640) && <img src={rdImage(offer, kit, 640)} alt=""/>}
+            </button>
+          )}
+          <div className="rd-dside">
+            {pack20 && kit.canOrder(pack20) && (
+              <button className="rd-p20" onClick={() => navigate("product", { product: pack20 })}>
+                <span className="k">منظومة TOTAL 20 فولت</span>
+                <h4>بطارية واحدة لكل عدتك</h4>
+                <div className="rd-pp">بطارية 4 أمبير + شاحن: <b>{rdMoney(rdPrice(pack20))}</b> ج.م</div>
+                {rdImage(pack20, kit, 300) && <img src={rdImage(pack20, kit, 300)} alt=""/>}
+              </button>
+            )}
+            <a className="rd-dhelp" href={kit.WHATSAPP_LINK} target="_blank" rel="noreferrer">
+              <span className="ic"><RIcon n="chat" s={22}/></span>
+              <div><b>مش عارف تختار؟</b><span>ابعتلنا على واتساب ونرشحلك الأنسب</span></div>
+            </a>
+          </div>
+        </div>
+      </div>
 
       <div className="rd-sec" style={{ paddingTop: 4 }}>
         <div className="rd-sh"><h3>الأقسام</h3><button onClick={() => navigate("shop")}>كل المنتجات ({products.length})</button></div>
@@ -407,7 +533,7 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
       </div>
 
       {offer && (
-        <button className="rd-hero" onClick={() => navigate("product", { product: offer })}>
+        <button className="rd-hero rd-mo" onClick={() => navigate("product", { product: offer })}>
           <span className="k">عرض الشهر</span>
           <h2>{rdName(offer)}</h2>
           <div className="p">{offer.is_offer && Number(offer.offer_price) > 0 && <s>{rdMoney(offer.price)}</s>}{rdMoney(rdPrice(offer))} <small>ج.م</small></div>
@@ -440,7 +566,7 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
       )}
 
       {pack20 && kit.canOrder(pack20) && (
-        <button className="rd-p20" onClick={() => navigate("product", { product: pack20 })}>
+        <button className="rd-p20 rd-mo" onClick={() => navigate("product", { product: pack20 })}>
           <span className="k">منظومة TOTAL 20 فولت</span>
           <h4>بطارية واحدة لكل عدتك</h4>
           <div className="rd-pp">بطارية 4 أمبير + شاحن: <b>{rdMoney(rdPrice(pack20))}</b> ج.م<br/>تشتغل على كل عدة TOTAL 20 فولت عندنا</div>
@@ -451,7 +577,7 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
       {best.length > 0 && (
         <div className="rd-sec">
           <div className="rd-sh"><h3>الأكثر مبيعاً</h3><button onClick={() => navigate("shop")}>عرض الكل</button></div>
-          <div className="rd-grid">{best.map(p => <RProductCard key={p.id} p={p} kit={kit} navigate={navigate} onAdd={onAdd}/>)}</div>
+          <div className="rd-grid rd-best">{best.map(p => <RProductCard key={p.id} p={p} kit={kit} navigate={navigate} onAdd={onAdd}/>)}</div>
         </div>
       )}
 
@@ -459,6 +585,7 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
       <Rail title="عدة كهربا ومواتير مياه" items={railElectric} cat="electric"/>
       <Rail title="تحت 100 جنيه" items={railCheap}/>
 
+      <div className="rd-two">
       {sets.length > 0 && (
         <div className="rd-sec">
           <div className="rd-sh"><h3>أطقم بتوفّر</h3><button onClick={() => navigate("shop", { category: "sets" })}>كل الأطقم</button></div>
@@ -484,38 +611,74 @@ export function RHome({ products, settings, navigate, onAdd, kit }) {
       <div className="rd-sec">
         <div className="rd-sh"><h3>ليه تشتري من بروتيك</h3></div>
         <div className="rd-why">
-          <div className="rd-wy"><RIcon n="cash" s={24}/><b>الدفع عند الاستلام</b><span>مفيش دفع أونلاين</span></div>
-          <div className="rd-wy"><RIcon n="box" s={24}/><b>افتح قبل ما تدفع</b><span>اتأكد من العدة الأول</span></div>
-          <div className="rd-wy"><RIcon n="refresh" s={24}/><b>استبدال {RD_RETURN_DAYS} يوم</b><span>لو في أي مشكلة</span></div>
-          <div className="rd-wy"><RIcon n="truck" s={24}/><b>توصيل 2–4 أيام</b><span>لكل محافظات مصر</span></div>
-          <div className="rd-wy"><RIcon n="award" s={24}/><b>الوكيل الرسمي</b><span>منتجات TOTAL و WADFOW أصلية</span></div>
-          <div className="rd-wy"><RIcon n="shield" s={24}/><b>ضمان 6 شهور</b><span>ضد عيوب الصناعة</span></div>
+          <div className="rd-wy"><RIcon n="cash" s={24}/><div><b>الدفع عند الاستلام</b><span>مفيش دفع أونلاين</span></div></div>
+          <div className="rd-wy"><RIcon n="box" s={24}/><div><b>افتح قبل ما تدفع</b><span>اتأكد من العدة الأول</span></div></div>
+          <div className="rd-wy"><RIcon n="refresh" s={24}/><div><b>استبدال {RD_RETURN_DAYS} يوم</b><span>لو في أي مشكلة</span></div></div>
+          <div className="rd-wy"><RIcon n="truck" s={24}/><div><b>توصيل 2–4 أيام</b><span>لكل محافظات مصر</span></div></div>
+          <div className="rd-wy"><RIcon n="award" s={24}/><div><b>الوكيل الرسمي</b><span>منتجات TOTAL و WADFOW أصلية</span></div></div>
+          <div className="rd-wy"><RIcon n="shield" s={24}/><div><b>ضمان 6 شهور</b><span>ضد عيوب الصناعة</span></div></div>
         </div>
+      </div>
+
       </div>
 
       <div className="rd-help">
         <div style={{ flex: 1 }}><b>مش عارف تختار أنهي عدة؟</b><span>ابعتلنا الشغلانة على واتساب ونرشحلك الأنسب لميزانيتك</span></div>
-        <a href={kit.WHATSAPP_LINK} target="_blank" rel="noreferrer"><RIcon n="chat" s={16}/> كلمنا</a>
+        <a href={kit.WHATSAPP_LINK} target="_blank" rel="noreferrer"><RIcon n="chat" s={16}/> <em className="rd-mo">كلمنا</em><em className="rd-dk">كلمنا على واتساب</em></a>
+      </div>
       </div>
     </div>
   );
 }
 
 // ── Footer ───────────────────────────────────────────────────────────────
-export function RFooter({ navigate }) {
+export function RFooter({ navigate, whatsappLink, fbPage }) {
   return (
     <footer className="rd rd-foot">
-      <img src={RD_LOGO_WHITE} alt="بروتيك Protech"/>
-      <div className="rd-fl">
-        <button onClick={() => navigate("info", "about")}>عن بروتيك</button>
-        <button onClick={() => navigate("info", "shipping")}>الشحن والتوصيل</button>
-        <button onClick={() => navigate("info", "returns")}>الاستبدال والاسترجاع</button>
-        <button onClick={() => navigate("info", "warranty")}>الضمان</button>
-        <button onClick={() => navigate("contact")}>تواصل معنا</button>
-        <button onClick={() => navigate("info", "privacy")}>الخصوصية</button>
-        <button onClick={() => navigate("info", "terms")}>الشروط</button>
+      <div className="rd-mo">
+        <img src={RD_LOGO_WHITE} alt="بروتيك Protech"/>
+        <div className="rd-fl">
+          <button onClick={() => navigate("info", "about")}>عن بروتيك</button>
+          <button onClick={() => navigate("info", "shipping")}>الشحن والتوصيل</button>
+          <button onClick={() => navigate("info", "returns")}>الاستبدال والاسترجاع</button>
+          <button onClick={() => navigate("info", "warranty")}>الضمان</button>
+          <button onClick={() => navigate("contact")}>تواصل معنا</button>
+          <button onClick={() => navigate("info", "privacy")}>الخصوصية</button>
+          <button onClick={() => navigate("info", "terms")}>الشروط</button>
+        </div>
+        <div className="rd-fc">الإسكندرية · توصيل لكل مصر<br/>TOTAL · WADFOW<br/>© {new Date().getFullYear()} بروتيك</div>
       </div>
-      <div className="rd-fc">الإسكندرية · توصيل لكل مصر<br/>TOTAL · WADFOW<br/>© {new Date().getFullYear()} بروتيك</div>
+      <div className="rd-dk rd-wrap">
+        <div className="rd-dfoot">
+          <div>
+            <img src={RD_LOGO_WHITE} alt="بروتيك Protech"/>
+            <p>عدة TOTAL و WADFOW بالضمان، توصيل لكل مصر من الإسكندرية، والدفع عند الاستلام.</p>
+            <p style={{ opacity: .85, fontSize: 12.5 }}>© {new Date().getFullYear()} بروتيك</p>
+          </div>
+          <div>
+            <h6>الأقسام</h6>
+            {RD_CATS.slice(0, 5).map(c => <button key={c.id} onClick={() => navigate("shop", { category: c.id })}>{c.label}</button>)}
+            <button onClick={() => navigate("shop")}>كل المنتجات</button>
+          </div>
+          <div>
+            <h6>مساعدة</h6>
+            <button onClick={() => navigate("info", "shipping")}>الشحن والتوصيل</button>
+            <button onClick={() => navigate("info", "returns")}>الاستبدال والاسترجاع</button>
+            <button onClick={() => navigate("info", "warranty")}>الضمان</button>
+            <button onClick={() => navigate("orders")}>تتبع طلبك</button>
+            <button onClick={() => navigate("info", "privacy")}>الخصوصية</button>
+            <button onClick={() => navigate("info", "terms")}>الشروط</button>
+          </div>
+          <div>
+            <h6>تواصل معانا</h6>
+            {whatsappLink && <a href={whatsappLink} target="_blank" rel="noreferrer">واتساب</a>}
+            {fbPage && <a href={fbPage} target="_blank" rel="noreferrer">صفحتنا على فيسبوك</a>}
+            <button onClick={() => navigate("info", "about")}>عن بروتيك</button>
+            <button onClick={() => navigate("contact")}>تواصل معنا</button>
+            <span style={{ fontSize: 13.5, fontWeight: 600 }}>الإسكندرية</span>
+          </div>
+        </div>
+      </div>
     </footer>
   );
 }
