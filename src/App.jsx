@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, Fragment } from "react";
 import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter, RShop, rdCatLabel } from "./redesign.jsx";
+import { RProduct } from "./redesign-product.jsx";
 
 const SB_URL = "https://wljxplbcfoorqpoflcdz.supabase.co";
 const SB_KEY = "sb_publishable_zsHh-eOarHI7BSGtuP6WWQ_PQ4ACoHG";
@@ -3861,7 +3862,8 @@ window.history.pushState({ page: "cart" }, "", "/cart");
     onWish: toggleWish, isWished,
   };
   // Helpers handed to the redesign components (src/redesign.jsx).
-  const rdKit = { sb, optimizeImg, canOrder, sortTopSelling, PINNED_TOP_SELLING, WHATSAPP_LINK };
+  const rdKit = { sb, optimizeImg, canOrder, sortTopSelling, PINNED_TOP_SELLING, WHATSAPP_LINK, WHATSAPP_NUMBER,
+    applyProductSeo, logAnalytics, smartSuggestions, bundleCompanions, BundleRow, BUY_NOW_ONLY_CODES };
   const openCart = () => { setCartOpen(true); window.history.pushState({page:"cart"},"","/cart"); window.fbq?.('track','CustomEvent',{event_name:'ViewCart',num_items:cartCount,value:cartTotal,currency:'EGP'}); };
   const goBack = () => { if (window.history.length > 1) window.history.back(); else navigate("home"); };
   // Pages with their own sticky bottom bar don't get the bottom navigation.
@@ -3904,7 +3906,7 @@ window.history.pushState({ page: "cart" }, "", "/cart");
 
       {page==="home" && <RHome products={products} settings={settings} navigate={navigate} onAdd={addToCart} kit={rdKit}/>}
       {page==="shop" && <RShop products={products} navigate={navigate} onAdd={addToCart} kit={rdKit} initialCat={pageData?.category} initialSearch={pageData?.search}/>}
-      {page==="product" && pageData?.product && <ProductDetailPage product={pageData.product} onAdd={addToCart} products={products} navigate={navigate} onWish={toggleWish} isWished={isWished}/>}
+      {page==="product" && pageData?.product && <RProduct product={pageData.product} products={products} settings={settings} navigate={navigate} onAdd={addToCart} kit={rdKit}/>}
       {page==="checkout" && <CheckoutPage cart={cart} navigate={navigate} setCart={setCart} products={products} setProducts={setProducts} showToast={showToast}/>}
       {page==="confirmation" && <ConfirmationPage pageData={pageData} navigate={navigate}/>}
       {page==="orders" && <OrdersPage navigate={navigate}/>}
