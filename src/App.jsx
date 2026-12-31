@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, Fragment } from "react";
-import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter, RShop, rdCatLabel } from "./redesign.jsx";
+import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter, RShop, rdCatLabel, RIcon, rdMoney } from "./redesign.jsx";
 import { RProduct } from "./redesign-product.jsx";
-import { RCart } from "./redesign-cart.jsx";
+import { RCart, RSteps, RD_CHECKOUT_CSS } from "./redesign-cart.jsx";
 
 const SB_URL = "https://wljxplbcfoorqpoflcdz.supabase.co";
 const SB_KEY = "sb_publishable_zsHh-eOarHI7BSGtuP6WWQ_PQ4ACoHG";
@@ -2514,8 +2514,8 @@ const grand = total + shipping - promoDiscount;
           : { kind:'free_shipping' };
         setPromoInfo(info);
         setPromoMsg(info.kind === 'product_off'
-          ? `✓ تم تفعيل الكود — خصم ${fmtEGP(info.amount)} ج.م على المنتجات من ${fmtEGP(info.minItemPrice)} ج.م فأكثر`
-          : "✓ تم تفعيل الكود — شحن مجاني 🎉");
+          ? `تم تفعيل الكود: خصم ${rdMoney(info.amount)} ج.م على المنتجات من ${rdMoney(info.minItemPrice)} ج.م فأكثر`
+          : "تم تفعيل الكود: الشحن مجاني");
       } else {
         setPromoApplied(false); setPromoCode(""); setPromoInfo(null);
         setPromoMsg(d.reason || "كود غير صالح أو مستخدم من قبل");
@@ -2612,7 +2612,7 @@ const grand = total + shipping - promoDiscount;
       // "the button does nothing". Jump to the first problem and say what it is.
       const el = document.getElementById("co-" + bad[0]);
       if (el) { el.scrollIntoView({ behavior:"smooth", block:"center" }); setTimeout(()=>{ try { el.focus({ preventScroll:true }); } catch {} }, 400); }
-      showToast("⚠️ " + errs[bad[0]] + (bad.length > 1 ? ` (+${bad.length-1} خانة أخرى)` : ""), "error", 4000);
+      showToast(errs[bad[0]] + (bad.length > 1 ? ` (+${bad.length-1} خانة أخرى)` : ""), "error", 4000);
       return;
     }
     // Synchronous guard: a fast double-click / re-submit can fire before the
@@ -2774,7 +2774,7 @@ navigate("confirmation",{orderCode:code,customerName:form.name,phone:form.phone,
       const isNetwork = /SB_TIMEOUT|Failed to fetch|NetworkError|Load failed|network/i.test(raw);
       const detail = raw ? raw.replace(/\s+/g,' ').slice(0,200) : '';
       showToast(isNetwork
-        ? "تعذر إرسال الطلب بسبب ضعف الاتصال. اضغط «اشترِ الآن» مرة أخرى."
+        ? "تعذر إرسال الطلب بسبب ضعف الاتصال. اضغط «أكّد الطلب» مرة تانية."
         : (detail ? `حدث خطأ: ${detail}` : "حدث خطأ. حاول مرة أخرى."), "error");
       submittingRef.current = false;
     }
@@ -2784,138 +2784,159 @@ navigate("confirmation",{orderCode:code,customerName:form.name,phone:form.phone,
   const isPhoneField = (f) => f === "phone" || f === "phone2";
   const inp = (f) => ({
     id: "co-" + f,
-    className:`form-input${errors[f]?" err":""}`, value:form[f],
+    className:`rd-in${errors[f]?" err":""}`, value:form[f],
     onChange:e=>{ const v = isPhoneField(f) ? phoneDigits(e.target.value) : e.target.value; setForm(x=>({...x,[f]:v})); if (errors[f]) setErrors(er=>({ ...er, [f]: undefined })); },
     ...(isPhoneField(f) ? { onBlur:e=>{ const v = normEgMobile(e.target.value); setForm(x=>({...x,[f]:v})); } } : {}),
   });
+  const ferr = (f) => errors[f] ? <span className="rd-ferr">{errors[f]}</span> : null;
+  const etaText = (city) => FAST_DELIVERY_CITIES.includes(city) ? "يومين" : "3–4 أيام";
+  const addSuggestion = (p)=>{ setCart(c=>{ const ex=c.find(i=>i.id===p.id); if(ex) return c.map(i=>i.id===p.id?{...i,qty:i.qty+1}:i); return [...c,{...p,qty:1}]; }); showToast("تمت الإضافة للسلة ✓", "success", 1200); };
+  const extras = smartSuggestions(cart, products, { limit: 12, excludeIds: cart.map(i=>i.id) })
+    .filter(p => canOrder(p) && Number(getPrice(p)) > 0 && Number(getPrice(p)) <= 200).slice(0, 2);
+  const mainImg = (it) => { const u = Array.isArray(it.images) ? it.images.find(Boolean) : null; return u ? optimizeImg(u, 100) : null; };
 
-  if(!cart.length) return <div style={{textAlign:"center",padding:"80px 16px"}}><h2>سلتك فارغة</h2><button className="btn btn-primary" style={{marginTop:20,border:0}} onClick={()=>navigate("shop")}>العودة للتسوق</button></div>;
+  if(!cart.length) return (
+    <div className="rd rd-co"><style>{RD_CHECKOUT_CSS}</style>
+      <div className="rd-cempty" style={{textAlign:"center",padding:"70px 20px",color:"#777",fontWeight:700}}>
+        <b style={{display:"block",color:"var(--ink)",fontSize:18,marginBottom:6}}>سلتك فاضية</b>
+        <div>اختار العدة اللي محتاجها الأول.</div>
+        <button style={{marginTop:16,border:0,borderRadius:12,background:"var(--o)",color:"#fff",fontSize:15,fontWeight:800,padding:"12px 28px"}} onClick={()=>navigate("shop")}>تصفح المنتجات</button>
+      </div>
+    </div>
+  );
+
+  const confirmBtn = (
+    <button className="rd-confirm" onClick={submit} disabled={loading}>
+      <b>{loading ? "جاري تأكيد الطلب…" : "أكّد الطلب"}</b>
+      <span>هنبعتلك تأكيد الطلب على واتساب</span>
+    </button>
+  );
 
   return (
-    <div className="checkout-wrap">
-      <h1 style={{margin:"0 0 6px",fontWeight:900}}>إتمام الطلب</h1>
-      <p style={{color:"var(--ink-3)",marginBottom:28}}>أدخل بياناتك لإتمام عملية الشراء</p>
-      <div className="checkout-grid">
+    <div className="rd rd-co">
+      <style>{RD_CHECKOUT_CSS}</style>
+      <RSteps step={2}/>
+      <div className="rd-cogrid">
         <div>
-          <div className="checkout-section">
-            <h3><span className="step-num">١</span> بيانات التواصل</h3>
-            <div className="form-row">
-              <div className="form-group"><label>الاسم الكامل *</label><input {...inp("name")} placeholder="محمد أحمد"/>{errors.name&&<span className="form-err">{errors.name}</span>}</div>
-              <div className="form-group">
-                <label>رقم الهاتف *</label>
-                <input {...inp("phone")} placeholder="01XXXXXXXXX" dir="ltr" inputMode="tel"/>
-                <div style={{marginTop:6,padding:"8px 11px",background:"rgba(37,211,102,0.10)",border:"1px solid rgba(37,211,102,0.40)",borderRadius:9,fontSize:"0.82rem",color:"var(--ink-1)",lineHeight:1.65,display:"flex",alignItems:"flex-start",gap:7}}>
-                  <span style={{fontSize:"1.05rem",lineHeight:1.2}} aria-hidden="true">💬</span>
-                  <span><b style={{color:"#128C4B"}}>مهم:</b> اكتب رقم شغّال عليه واتساب — هنبعتلك عليه تأكيد الطلب وتفاصيله ورابط تتبع الشحنة. لو الرقم مش عليه واتساب الرسايل مش هتوصلك.</span>
-                </div>
-                {errors.phone&&<span className="form-err">{errors.phone}</span>}
+          <div className="rd-cocard">
+            <h3>بيانات التوصيل</h3>
+            <div className="rd-cof">
+              <label htmlFor="co-name">الاسم</label>
+              <div className="w"><RIcon n="user" s={17}/><input {...inp("name")} placeholder="محمد أحمد" autoComplete="name"/></div>
+              {ferr("name")}
+            </div>
+            <div className="rd-cof2">
+              <div className="rd-cof">
+                <label htmlFor="co-phone">رقم الموبايل</label>
+                <div className="w"><RIcon n="phone" s={17}/><input {...inp("phone")} placeholder="01xxxxxxxxx" dir="ltr" inputMode="tel" autoComplete="tel"/></div>
+                <div className="rd-wanote"><RIcon n="chat" s={14}/><span>اكتب رقم عليه واتساب · هنبعتلك عليه تأكيد الطلب ورقم الشحنة ومتابعتها</span></div>
+                {ferr("phone")}
+              </div>
+              <div className="rd-cof">
+                <label htmlFor="co-phone2">رقم موبايل تاني <small>(اختياري)</small></label>
+                <div className="w"><RIcon n="phone" s={17}/><input {...inp("phone2")} placeholder="لو الأول مقفول المندوب يكلمك عليه" dir="auto" inputMode="tel"/></div>
+                {ferr("phone2")}
               </div>
             </div>
-            <div className="form-group" style={{marginTop:12}}>
-              <label>رقم هاتف احتياطي (اختياري)</label>
-              <input {...inp("phone2")} placeholder="01XXXXXXXXX" dir="ltr" inputMode="tel"/>
-              <div style={{fontSize:"0.78rem",color:"var(--ink-2)",marginTop:5,lineHeight:1.6}}>
-                رقم إضافي يستخدمه مندوب التوصيل للاتصال بس لو ما قدرش يوصلك على الرقم الأساسي — مش لازم يكون عليه واتساب.
-              </div>
-              {errors.phone2&&<span className="form-err">{errors.phone2}</span>}
-            </div>
-          </div>
-          <div className="checkout-section">
-            <h3><span className="step-num">٢</span> عنوان التوصيل</h3>
-            <div className="form-group"><label>المحافظة *</label>
-              <select id="co-city" className={`form-input${errors.city?" err":""}`} value={form.city} onChange={e=>{ setForm(x=>({...x,city:e.target.value})); if (errors.city) setErrors(er=>({ ...er, city: undefined })); }}>
-                <option value="">اختر المحافظة</option>
-              {["القاهرة","الجيزة","الإسكندرية","الشرقية","الدقهلية","القليوبية","المنوفية","الغربية","كفر الشيخ","البحيرة","الإسماعيلية","السويس","بورسعيد","دمياط","سوهاج","أسيوط","المنيا","الفيوم","بني سويف","قنا","الأقصر","أسوان","مرسي مطروح","الساحل الشمالي","البحر الأحمر","الوادي الجديد","جنوب سيناء"].map(g=><option key={g}>{g}</option>)}
+            <div className="rd-cof">
+              <label htmlFor="co-city">المحافظة</label>
+              <select id="co-city" className={`rd-in nos${errors.city?" err":""}`} value={form.city} onChange={e=>{ setForm(x=>({...x,city:e.target.value})); if (errors.city) setErrors(er=>({ ...er, city: undefined })); }}>
+                <option value="">اختار المحافظة</option>
+                {["القاهرة","الجيزة","الإسكندرية","الشرقية","الدقهلية","القليوبية","المنوفية","الغربية","كفر الشيخ","البحيرة","الإسماعيلية","السويس","بورسعيد","دمياط","سوهاج","أسيوط","المنيا","الفيوم","بني سويف","قنا","الأقصر","أسوان","مرسي مطروح","الساحل الشمالي","البحر الأحمر","الوادي الجديد","جنوب سيناء"].map(g=><option key={g}>{g}</option>)}
               </select>
-              {errors.city&&<span className="form-err">{errors.city}</span>}
-              {form.city && (
-                <div style={{fontSize:"0.78rem",color:"var(--brand)",marginTop:4,fontWeight:600}}>
-                  تكلفة الشحن إلى {form.city}: {fmtEGP(shipping)} ج.م • التوصيل خلال {deliveryEta(form.city)}
-                </div>
-              )}
+              {ferr("city")}
             </div>
-            <div className="form-group"><label>العنوان بالتفصيل *</label><input {...inp("address")} placeholder="الشارع، الحي، المدينة"/>{errors.address&&<span className="form-err">{errors.address}</span>}</div>
-            <div className="form-group"><label>ملاحظات (اختياري)</label><textarea className="form-input" style={{height:72,resize:"none"}} value={form.notes} onChange={e=>setForm(x=>({...x,notes:e.target.value}))} placeholder="أي تعليمات خاصة بالتوصيل…"/></div>
-            <div style={{display:"flex",alignItems:"center",gap:10,background:"var(--bg-2)",border:"1px solid var(--line)",borderRadius:"var(--radius)",padding:"12px 14px",fontSize:"0.9rem",fontWeight:600}}>
-              <span style={{fontSize:18}}>📦</span>تقدر تفتح الشحنة وتعاينها قبل الدفع
+            <div className="rd-cof">
+              <label htmlFor="co-address">العنوان بالتفصيل</label>
+              <div className="w"><RIcon n="pin" s={17}/><input {...inp("address")} placeholder="المنطقة · الشارع · رقم العمارة · الدور" autoComplete="street-address"/></div>
+              {ferr("address")}
+            </div>
+            <div className="rd-cof">
+              <label htmlFor="co-notes">ملاحظات للمندوب <small>(اختياري)</small></label>
+              <textarea id="co-notes" className="rd-in" value={form.notes} onChange={e=>setForm(x=>({...x,notes:e.target.value}))} placeholder="مثلاً: كلمني قبل ما توصل"/>
             </div>
           </div>
-          <div className="checkout-section" style={{borderColor:"var(--brand)",borderWidth:2}}>
-            <h3><span className="step-num">٣</span> طريقة الدفع</h3>
-            <div className="payment-option"><div style={{fontSize:26}}>💰</div><div><b>الدفع عند الاستلام</b><br/><small style={{color:"var(--ink-3)"}}>ادفع نقداً عند وصول طلبك</small></div><span className="badge" style={{position:"static",marginInlineStart:"auto"}}>✓ المتاح</span></div>
+
+          {form.city ? (
+            <div className="rd-dlv"><RIcon n="truck" s={24}/><div><b>يوصلك خلال {etaText(form.city)}</b><span>{form.city} · المندوب هيكلمك قبل ما يوصل</span></div></div>
+          ) : (
+            <div className="rd-dlv mut"><RIcon n="truck" s={24}/><div><b>اختار المحافظة</b><span>عشان نحسبلك الشحن وميعاد التوصيل</span></div></div>
+          )}
+
+          <div className="rd-cocard">
+            <h3>طريقة الدفع</h3>
+            <div className="rd-pay"><RIcon n="cash" s={24}/><div><b>الدفع عند الاستلام</b><span>افتح الشنطة وعاين العدة الأول، وبعدين ادفع</span></div><i aria-hidden="true"/></div>
           </div>
         </div>
-        <div className="order-summary">
-          <h3>ملخص طلبك</h3>
-          <div className="summary-items">
-            {cart.map(it=>{
-              const thumb=Array.isArray(it.images)?it.images[0]:null;
-              return (
-                <div key={it.id} className="summary-item">
-                  <div className="summary-item-img">{thumb?<img src={optimizeImg(thumb, 100)} alt=""/>:<PP stripe={(it.id||0)%6} label={it.name} sku={it.code}/>}</div>
-                  <div style={{flex:1}}><div className="summary-item-name">{it.name}</div><div className="summary-item-qty">× {it.qty}</div></div>
-                  <div className="summary-item-price">{fmtEGP(getPrice(it)*it.qty)}</div>
+
+        <div className="rd-coside">
+          <div className="rd-cocard rd-cosum">
+            <h3>ملخص الطلب</h3>
+            {cart.map(it => (
+              <div className="it" key={it.id}>
+                {mainImg(it) ? <img src={mainImg(it)} alt=""/> : <span style={{width:44,flex:"none"}}/>}
+                <span>{it.web_name || it.name}<small>× {it.qty}</small></span>
+                <b>{rdMoney(getPrice(it)*it.qty)}</b>
+              </div>
+            ))}
+            <div className="hr"/>
+            <div className="r"><span>المنتجات</span><b>{rdMoney(total)} ج.م</b></div>
+            <div className="r">
+              <span>الشحن{form.city ? ` · ${form.city}` : ""}</span>
+              {promoFreeShip ? <b className="g">مجاني (كود خصم)</b>
+                : cartHasFreeShippingItem ? <b className="g">مجاني</b>
+                : !form.city ? <b className="m">اختار المحافظة</b>
+                : shipping===0 ? <b className="g">مجاني</b>
+                : <b>{rdMoney(shipping)} ج.م</b>}
+            </div>
+            {/* Promo code: collapsed behind a small link so nobody thinks it's required. */}
+            {!promoOpen && !promoApplied ? (
+              <button type="button" className="rd-promo-link" onClick={()=>setPromoOpen(true)}>عندك كود خصم؟</button>
+            ) : (
+              <div className={`rd-promo${promoApplied?" ok":""}`}>
+                <label>كود الخصم <small style={{fontWeight:600,color:"#999"}}>(اختياري)</small></label>
+                <div className="row">
+                  <input className="rd-in" value={promo} dir="auto" onChange={e=>setPromo(e.target.value)} placeholder="بروتيك-XXXX" disabled={promoApplied}
+                    onKeyDown={e=>{ if(e.key==='Enter'){ e.preventDefault(); applyPromo(); } }}/>
+                  {promoApplied
+                    ? <button className="ghost" onClick={clearPromo}>إلغاء</button>
+                    : <button onClick={applyPromo} disabled={promoChecking}>{promoChecking ? "جارٍ…" : "فعّل"}</button>}
                 </div>
-              );
-            })}
+                {promoMsg && <div className="msg">{promoMsg}</div>}
+              </div>
+            )}
+            {promoApplied && promoInfo?.kind === 'product_off' && (
+              <div className="r">
+                <span>خصم الكود ({promoCode})</span>
+                {promoDiscount ? <b className="g">− {rdMoney(promoDiscount)} ج.م</b> : <b className="m">على المنتجات من {rdMoney(promoInfo.minItemPrice)} ج.م</b>}
+              </div>
+            )}
+            <div className="t"><span>الإجمالي عند الاستلام</span><b>{rdMoney(grand)} ج.م{!form.city && !promoFreeShip && !cartHasFreeShippingItem ? " + الشحن" : ""}</b></div>
           </div>
-          <div className="summary-divider"/>
-          <div className="summary-row"><span style={{color:"var(--ink-3)"}}>المجموع الفرعي</span><b>{fmtEGP(total)} ج.م</b></div>
-          <div className="summary-row">
-            <span style={{color:"var(--ink-3)"}}>الشحن {form.city ? `(${form.city})` : ""}</span>
-            <b style={{color:shipping===0?"var(--green)":undefined}}>
-              {promoFreeShip ? "مجاني 🎉 (كود خصم)"
-                : cartHasFreeShippingItem ? "مجاني 🎉 (شحن مجاني)"
-                : !form.city ? "اختر المحافظة"
-                : shipping===0 ? "مجاني 🎉"
-                : `${fmtEGP(shipping)} ج.م`}
-            </b>
-          </div>
-          {/* Promo code — free shipping, single use. Collapsed behind a small
-              link so customers don't think it's a required field. */}
-          {!promoOpen && !promoApplied ? (
-            <button type="button" onClick={()=>setPromoOpen(true)}
-              style={{display:"block",margin:"8px 0 4px",padding:0,background:"none",border:0,color:"var(--ink-3)",fontSize:"0.8rem",textDecoration:"underline",cursor:"pointer",fontFamily:"inherit"}}>
-              🎟️ عندك كود خصم؟ (اختياري)
-            </button>
-          ) : (
-          <div style={{margin:"8px 0 4px",padding:"12px",background:"var(--bg-2)",border:`1px solid ${promoApplied?"var(--green)":"var(--line)"}`,borderRadius:"var(--radius)"}}>
-            <label style={{display:"block",fontSize:"0.82rem",fontWeight:800,marginBottom:6}}>🎟️ كود الخصم <span style={{fontWeight:600,color:"var(--ink-3)"}}>(اختياري — اتركه فارغاً لو مش معاك كود)</span></label>
-            <div style={{display:"flex",gap:8}}>
-              <input className="form-input" style={{flex:1}} value={promo} dir="auto"
-                onChange={e=>setPromo(e.target.value)} placeholder="بروتيك-XXXX" disabled={promoApplied}
-                onKeyDown={e=>{ if(e.key==='Enter'){ e.preventDefault(); applyPromo(); } }}/>
-              {promoApplied
-                ? <button className="btn btn-ghost" style={{whiteSpace:"nowrap",padding:"0 14px"}} onClick={clearPromo}>إلغاء</button>
-                : <button className="btn btn-dark" style={{border:0,whiteSpace:"nowrap",padding:"0 14px"}} onClick={applyPromo} disabled={promoChecking}>
-                    {promoChecking?"جارٍ…":"فعل كود الخصم"}
-                  </button>}
-            </div>
-            {promoMsg && <div style={{fontSize:"0.78rem",marginTop:6,fontWeight:700,color:promoApplied?"var(--green)":"var(--brand)"}}>{promoMsg}</div>}
-          </div>
-          )}
-          {promoApplied && promoInfo?.kind === 'product_off' && (
-            <div className="summary-row">
-              <span style={{color:"var(--ink-3)"}}>خصم الكود ({promoCode})</span>
-              <b style={{color: promoDiscount ? "var(--green)" : "var(--ink-3)"}}>
-                {promoDiscount ? `− ${fmtEGP(promoDiscount)} ج.م` : `يعمل على المنتجات من ${fmtEGP(promoInfo.minItemPrice)} ج.م فأكثر`}
-              </b>
+          {confirmBtn}
+          <p className="rd-terms">بالضغط على «أكّد الطلب» توافق على شروط الخدمة.</p>
+
+          {extras.length > 0 && (
+            <div className="rd-cocard" style={{marginTop:10}}>
+              <h3>أضف قبل ما تأكد</h3>
+              <div className="rd-adds" style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+                {extras.map(p => (
+                  <div key={p.id} style={{display:"flex",gap:8,alignItems:"center",border:"1px solid var(--line)",borderRadius:12,padding:8}}>
+                    {mainImg(p) && <img src={mainImg(p)} alt="" style={{width:44,height:44,objectFit:"contain",flex:"none"}}/>}
+                    <div style={{flex:1,minWidth:0,fontSize:11.5,fontWeight:700,lineHeight:1.35}}>
+                      <div style={{display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden"}}>{p.web_name || p.name}</div>
+                      <b style={{fontSize:13}}>{rdMoney(getPrice(p))} ج.م</b>
+                      <button onClick={()=>addSuggestion(p)} style={{display:"block",border:0,background:"none",padding:0,marginTop:2,color:"var(--o)",fontSize:12,fontWeight:800}}>+ أضف</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
-          <div className="summary-total"><span>الإجمالي</span><span className="amt">{fmtEGP(grand)} ج.م</span></div>
-          <button className="btn btn-primary btn-block" style={{marginTop:18,padding:14,fontSize:"0.95rem",border:0}} onClick={submit} disabled={loading}>
-            {loading?"جاري إتمام الطلب…":"اشترِ الآن 🛒"}
-          </button>
-          <p style={{textAlign:"center",fontSize:"0.72rem",color:"var(--ink-3)",marginTop:8}}>بالضغط توافق على شروط الخدمة.</p>
-          <SuggestionStrip
-            items={smartSuggestions(cart, products, { limit: 6, excludeIds: cart.map(i=>i.id) })}
-            onAdd={(p)=>{ setCart(c=>{ const ex=c.find(i=>i.id===p.id); if(ex) return c.map(i=>i.id===p.id?{...i,qty:i.qty+1}:i); return [...c,{...p,qty:1}]; }); showToast("تمت الإضافة للسلة ✓", "success", 1200); }}
-            navigate={navigate}
-            title="أضف قبل ما تنهي طلبك"
-            dense={true}
-          />
         </div>
       </div>
+      <div className="rd-cofootpad"/>
+      <div className="rd-cofoot">{confirmBtn}</div>
       {showBatteryUpsell && activeBatteryUpsell && (() => {
         const combo = activeBatteryUpsell.anchor;
         const comboImg = Array.isArray(combo?.images) ? combo.images[0] : null;
@@ -2966,7 +2987,7 @@ navigate("confirmation",{orderCode:code,customerName:form.name,phone:form.phone,
               </div>
               <div className="upsell-foot">
                 <button className="btn btn-primary btn-block" style={{border:0,padding:'13px',fontSize:'0.95rem'}} onClick={() => dismissAndSubmit(true)}>
-                  ➕ أضف بطارية (+{fmtEGP(batPrice)} ج.م)
+                  أضف بطارية (+{rdMoney(batPrice)} ج.م)
                 </button>
                 <button className="btn btn-ghost btn-block" style={{padding:'11px',fontSize:'0.88rem'}} onClick={() => dismissAndSubmit(false)}>
                   أعلم، أريد بطارية واحدة فقط
@@ -3906,7 +3927,7 @@ const navigate = (p, data=null) => {
         onBack={(to) => (to === "home" ? navigate("home") : goBack())}
         onSearch={(q) => navigate("shop", { search: q })}
         navigate={navigate} activeCat={page === "shop" ? (pageData?.category || null) : null} whatsappLink={WHATSAPP_LINK}
-        title={page === "shop" ? rdCatLabel(pageData?.category, pageData?.search) : undefined}
+        title={page === "shop" ? rdCatLabel(pageData?.category, pageData?.search) : page === "checkout" ? "إتمام الطلب" : undefined}
         searchable={page === "shop"} searchValue={page === "shop" ? (pageData?.search || "") : ""}/>
       <FlashCountdownBanner settings={settings} page={page} navigate={navigate}/>
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} navigate={navigate} products={products}/>

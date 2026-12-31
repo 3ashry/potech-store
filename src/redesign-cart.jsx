@@ -6,11 +6,8 @@
 import { useEffect } from "react";
 import { RIcon, rdName, rdPrice, rdMoney, rdImage, RD_RETURN_DAYS } from "./redesign.jsx";
 
-const RD_CART_CSS = `
-.rd-cart{position:fixed;inset:0;z-index:120;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
-.rd-chdr{position:sticky;top:0;z-index:2;background:var(--o);color:#fff}
-.rd-chdr .in{max-width:1080px;margin:0 auto;height:56px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;position:relative}
-.rd-chdr h2{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:17px;font-weight:800;white-space:nowrap}
+// Steps bar shared by cart, checkout and confirmation.
+export const RD_STEPS_CSS = `
 .rd-steps{background:#fff;border-bottom:1px solid var(--line)}
 .rd-steps .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;font-size:12px;font-weight:800;color:#aaa}
 .rd-steps .s{display:flex;align-items:center;gap:5px;white-space:nowrap}
@@ -19,6 +16,27 @@ const RD_CART_CSS = `
 .rd-steps .s.done{color:var(--wa)}.rd-steps .s.done i{background:var(--wa);border-color:var(--wa);color:#fff}
 .rd-steps .ln{flex:1;height:2px;background:var(--line);border-radius:2px}
 .rd-steps .ln.on{background:var(--o)}
+`;
+
+export function RSteps({ step }) {
+  const st = (n) => n < step ? "s done" : n === step ? "s on" : "s";
+  const dot = (n) => n < step ? <RIcon n="check" s={12}/> : n;
+  return (
+    <div className="rd-steps">
+      <div className="in">
+        <span className={st(1)}><i>{dot(1)}</i>السلة</span><span className={`ln${step > 1 ? " on" : ""}`}/>
+        <span className={st(2)}><i>{dot(2)}</i>بياناتك</span><span className={`ln${step > 2 ? " on" : ""}`}/>
+        <span className={st(3)}><i>{dot(3)}</i>تأكيد</span>
+      </div>
+    </div>
+  );
+}
+
+const RD_CART_CSS = RD_STEPS_CSS + `
+.rd-cart{position:fixed;inset:0;z-index:120;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.rd-chdr{position:sticky;top:0;z-index:2;background:var(--o);color:#fff}
+.rd-chdr .in{max-width:1080px;margin:0 auto;height:56px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;position:relative}
+.rd-chdr h2{position:absolute;left:50%;transform:translateX(-50%);margin:0;font-size:17px;font-weight:800;white-space:nowrap}
 .rd-cbody{max-width:1080px;margin:0 auto;padding:12px 14px 120px}
 .rd-citem{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
 .rd-citem .im{width:76px;height:76px;flex:none;display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -136,13 +154,7 @@ export function RCart({ open, items, onClose, onInc, onDec, onRemove, onAddQuiet
           <button onClick={() => navigate("shop")}>تصفح المنتجات</button>
         </div>
       ) : (<>
-        <div className="rd-steps">
-          <div className="in">
-            <span className="s on"><i>1</i>السلة</span><span className="ln on"/>
-            <span className="s"><i>2</i>بياناتك</span><span className="ln"/>
-            <span className="s"><i>3</i>تأكيد</span>
-          </div>
-        </div>
+        <RSteps step={1}/>
 
         <div className="rd-cbody">
           <div>
@@ -201,3 +213,80 @@ export function RCart({ open, items, onClose, onInc, onDec, onRemove, onAddQuiet
     </div>
   );
 }
+
+// ── Checkout (phase 5) styles. The checkout logic stays in App.jsx. ───────
+export const RD_CHECKOUT_CSS = RD_STEPS_CSS + `
+.rd-co{padding-bottom:12px}
+.rd-cogrid{max-width:1080px;margin:0 auto;padding:12px 14px 0}
+.rd-cocard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.rd-cocard h3{margin:0 0 12px;font-size:15px;font-weight:800}
+.rd-cof{margin-bottom:12px}
+.rd-cof:last-child{margin-bottom:0}
+.rd-cof label{display:block;font-size:12.5px;font-weight:800;margin-bottom:5px;color:#444}
+.rd-cof label small{font-weight:600;color:#999}
+.rd-cof .w{position:relative}
+.rd-cof .w svg{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#aaa;pointer-events:none}
+.rd-in{width:100%;height:46px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:0 40px 0 12px;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
+.rd-in.nos{padding-right:12px}
+textarea.rd-in{height:70px;padding:10px 12px;resize:none;line-height:1.6}
+.rd-in:focus{border-color:var(--o)}
+.rd-in.err{border-color:#D93025;background:#FFF7F6}
+.rd-in::placeholder{color:#b5aea6;font-weight:600}
+select.rd-in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-position:14px center;background-repeat:no-repeat;padding-left:36px}
+.rd-ferr{display:block;color:#D93025;font-size:12px;font-weight:700;margin-top:4px}
+.rd-wanote{display:flex;gap:6px;align-items:flex-start;margin-top:7px;font-size:12px;font-weight:700;color:var(--wa);line-height:1.55}
+.rd-wanote svg{flex:none;margin-top:2px}
+.rd-hint{font-size:11.5px;color:#888;font-weight:600;margin-top:5px;line-height:1.55}
+.rd-dlv{display:flex;gap:10px;align-items:center;background:#E8F6F5;border:1px solid #BFE3E0;color:#0E5E59;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rd-dlv svg{flex:none}
+.rd-dlv b{display:block;font-size:14.5px;font-weight:800}
+.rd-dlv span{font-size:12px;font-weight:700;opacity:.85}
+.rd-dlv.mut{background:#fff;border-color:var(--line);color:#777}
+.rd-pay{display:flex;gap:10px;align-items:center;border:1.5px solid var(--o);background:var(--peach);border-radius:12px;padding:12px}
+.rd-pay > svg{flex:none;color:var(--od)}
+.rd-pay div{flex:1}
+.rd-pay b{display:block;font-size:14px;font-weight:800}
+.rd-pay span{font-size:12px;font-weight:700;color:#7A3410}
+.rd-pay i{width:20px;height:20px;border-radius:50%;border:6px solid var(--o);background:#fff;flex:none}
+.rd-cosum .it{display:flex;gap:10px;align-items:center;padding:6px 0}
+.rd-cosum .it img{width:44px;height:44px;object-fit:contain;flex:none;background:var(--bg);border-radius:8px}
+.rd-cosum .it span{flex:1;font-size:12.5px;font-weight:700;line-height:1.45}
+.rd-cosum .it span small{color:#888;font-weight:700;margin-right:4px}
+.rd-cosum .it b{font-size:13px;font-weight:800;white-space:nowrap}
+.rd-cosum .r{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:#555;padding:5px 0}
+.rd-cosum .r b{color:var(--ink);font-weight:800;text-align:left}
+.rd-cosum .r b.g{color:var(--wa)}
+.rd-cosum .r b.m{color:#999;font-weight:700}
+.rd-cosum .hr{border-top:1px solid var(--line);margin:8px 0}
+.rd-cosum .t{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-top:1px solid var(--line);margin-top:6px;padding-top:10px;font-size:14px;font-weight:800}
+.rd-cosum .t b{font-size:19px}
+.rd-promo-link{display:inline-block;margin:6px 0 2px;padding:0;border:0;background:none;color:#888;font-size:12px;font-weight:700;text-decoration:underline}
+.rd-promo{margin:6px 0 2px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--bg)}
+.rd-promo.ok{border-color:var(--wa);background:var(--waL)}
+.rd-promo label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}
+.rd-promo .row{display:flex;gap:8px}
+.rd-promo .row .rd-in{height:40px;padding-right:12px;font-size:13.5px}
+.rd-promo button{border:0;border-radius:10px;background:var(--ink);color:#fff;font-size:12.5px;font-weight:800;padding:0 14px;white-space:nowrap}
+.rd-promo button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.rd-promo .msg{font-size:12px;font-weight:700;margin-top:6px;color:var(--od)}
+.rd-promo.ok .msg{color:var(--wa)}
+.rd-confirm{display:block;width:100%;border:0;border-radius:12px;background:var(--wa);color:#fff;padding:9px;text-align:center}
+.rd-confirm b{display:block;font-size:17px;font-weight:800}
+.rd-confirm span{font-size:11px;font-weight:700;opacity:.92}
+.rd-confirm:disabled{opacity:.7}
+.rd-terms{text-align:center;font-size:11px;color:#999;font-weight:600;margin-top:6px}
+.rd-cofoot{position:fixed;left:0;right:0;bottom:0;z-index:90;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.rd-cofootpad{height:84px}
+.rd-coside .rd-confirm,.rd-coside .rd-terms{display:none}
+@media (min-width:900px){
+  .rd-cogrid{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start;padding:24px 24px 0}
+  .rd-coside{position:sticky;top:140px}
+  .rd-coside .rd-confirm,.rd-coside .rd-terms{display:block}
+  .rd-coside .rd-confirm{margin-top:4px}
+  .rd-cofoot,.rd-cofootpad{display:none}
+  .rd-cocard{padding:20px}
+  .rd-cocard h3{font-size:17px}
+  .rd-cof2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .rd-cof2 .rd-cof{margin-bottom:12px}
+}
+`;
