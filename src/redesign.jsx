@@ -48,6 +48,8 @@ const P = {
   award: <><circle cx="12" cy="8" r="6"/><path d="M15.48 12.89 17 22l-5-3-5 3 1.52-9.11"/></>,
   plus: <><path d="M5 12h14"/><path d="M12 5v14"/></>,
   x: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
+  filter: <><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></>,
+  sort: <><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></>,
   pin: <><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>,
   mail: <><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></>,
   phone: <><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></>,
@@ -312,8 +314,10 @@ body.rd-body{background:#FAF8F5}
 `;
 
 // ── Header ───────────────────────────────────────────────────────────────
-export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart, onAccount, onMenu, onSearch, navigate, activeCat, whatsappLink }) {
-  const [q, setQ] = useState("");
+export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart, onAccount, onMenu, onSearch, navigate, activeCat, whatsappLink, searchable = false, searchValue = "" }) {
+  const [q, setQ] = useState(searchValue || "");
+  const [so, setSo] = useState(!!searchValue);
+  useEffect(() => { setQ(searchValue || ""); if (searchValue) setSo(true); }, [searchValue]);
   const submit = (e) => { e.preventDefault(); const v = q.trim(); if (v) onSearch?.(v); };
   const home = (e) => { e.preventDefault(); onBack?.("home"); };
   return (
@@ -331,15 +335,16 @@ export function RHeader({ variant = "home", title, onBack, cartCount = 0, onCart
             : <a href="/" onClick={home}><img className="rd-logo" src={RD_LOGO_WHITE} alt="بروتيك Protech"/></a>}
           <div className="rd-icons">
             {variant === "home" && <button className="rd-ib soft" aria-label="طلباتي" onClick={onAccount}><RIcon n="user" s={18}/></button>}
+            {variant !== "home" && searchable && <button className="rd-ib soft" aria-label="بحث" onClick={() => setSo(v => !v)}><RIcon n="search" s={18}/></button>}
             <button className="rd-ib soft" aria-label="السلة" onClick={onCart}>
               <RIcon n="cart" s={18}/>{cartCount > 0 && <span className="rd-badge">{cartCount}</span>}
             </button>
           </div>
         </div>
-        {variant === "home" && (
+        {(variant === "home" || (searchable && so)) && (
           <form className="rd-search" onSubmit={submit} role="search">
             <RIcon n="search" s={17}/>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر بالاسم أو الكود…" aria-label="بحث" enterKeyHint="search"/>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="دوّر بالاسم أو الكود…" aria-label="بحث" enterKeyHint="search" autoFocus={variant !== "home" && so && !searchValue}/>
           </form>
         )}
       </div>
@@ -456,8 +461,7 @@ export function RProductCard({ p, kit, navigate, onAdd, rail = false }) {
 export function RHome({ products, settings, navigate, onAdd, kit }) {
   const [ranked, setRanked] = useState([]);
   useEffect(() => {
-    kit.sb("rpc/top_selling_codes", { method: "POST", body: JSON.stringify({ p_limit: 40 }) })
-      .then(rows => setRanked(Array.isArray(rows) ? rows.map(r => r.code) : [])).catch(() => {});
+    rdRanked(kit).then(setRanked);
   }, []);
 
   const orderable = useMemo(() => products.filter(kit.canOrder), [products]);
@@ -680,5 +684,240 @@ export function RFooter({ navigate, whatsappLink, fbPage }) {
         </div>
       </div>
     </footer>
+  );
+}
+
+// ── Category / search page (phase 2) ─────────────────────────────────────
+// Best-seller ranking, fetched once per visit and shared by Home and the shop.
+let _rankedP = null;
+export const rdRanked = (kit) => (_rankedP ||= kit.sb("rpc/top_selling_codes", { method: "POST", body: JSON.stringify({ p_limit: 60 }) })
+  .then(rows => (Array.isArray(rows) ? rows.map(r => r.code) : [])).catch(() => { _rankedP = null; return []; }));
+
+// Arabic-friendly matching: أ/إ/آ→ا, ى→ي, ة→ه, no diacritics or tatweel.
+export const rdNorm = (t) => String(t || "").toLowerCase()
+  .replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+
+const EXTRA_CATS = { all: "كل المنتجات", sets: "أطقم وكومبو", offers: "العروض", new: "وصل حديثاً" };
+export const rdCatLabel = (cat, search) => {
+  if (search && (!cat || cat === "all")) return "نتائج البحث";
+  return RD_CATS.find(c => c.id === cat)?.label || EXTRA_CATS[cat] || EXTRA_CATS.all;
+};
+
+// Sub-category chips per category, matched on the start of the internal name
+// (internal names are stable; website names are only for display).
+const n0 = (p) => rdNorm(p.name).trim();
+const SUBS = {
+  battery: [
+    ["شنايير", p => /^شنيور/.test(n0(p))],
+    ["صواريخ", p => /^صاروخ/.test(n0(p))],
+    ["هيلتي", p => /^(هلتي|هيلتي)/.test(n0(p))],
+    ["كومبو", p => /^(كومبو|طقم (شنيور|دريل))/.test(n0(p))],
+    ["مفك صواميل", p => /^TIWLI/i.test(p.code || "")],
+    ["بطاريات وشواحن", p => /^(بطاري|شاحن|طقم \d*\s*بطاري)/.test(n0(p))],
+  ],
+  electric: [
+    ["شنايير", p => /^شنيور/.test(n0(p))],
+    ["صواريخ", p => /^صاروخ/.test(n0(p))],
+    ["هيلتي", p => /^(هلتي|هيلتي)/.test(n0(p))],
+    ["مواتير مياه", p => /^(موتور (?!جلخ)|فلوماك)/.test(n0(p))],
+    ["ماكينات غسيل", p => /^ماكينه غسيل/.test(n0(p))],
+  ],
+  accessories: [
+    ["بنط", p => /^(بنط|طقم بنط)/.test(n0(p))],
+    ["أحجار", p => /^حجر/.test(n0(p))],
+    ["اسطوانات", p => /^اسطوان/.test(n0(p))],
+    ["سنون ولقم", p => /(سن مفك|لقمه|ايزي)/.test(n0(p))],
+  ],
+  hand: [
+    ["مفكات", p => /^(مفك|طقم مفك)/.test(n0(p))],
+    ["بنس وكماشات", p => /^(بنز|كماشه|بوكليز)/.test(n0(p))],
+  ],
+  measuring: [
+    ["متر", p => /^متر (?!ليزر)/.test(n0(p))],
+    ["متر ليزر", p => /متر ليزر/.test(n0(p))],
+    ["ميزان مياه", p => /^ميزان مياه/.test(n0(p))],
+    ["أفوميتر", p => /(افوميتر|كاشف)/.test(n0(p))],
+  ],
+  safety: [
+    ["جوانتيات", p => /^جوانت/.test(n0(p))],
+    ["لحام", p => /لحام/.test(n0(p))],
+  ],
+};
+const isBrushless = (p) => /(براشليس|brushless|بدون فحم)/i.test(`${p.web_name || ""} ${p.description || ""}`);
+
+const RD_SHOP_CSS = `
+.rd-shop{padding:0 14px}
+.rd-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px 2px}
+.rd-chips::-webkit-scrollbar{display:none}
+.rd-chip{flex:none;height:34px;padding:0 15px;border-radius:20px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rd-chip.on{background:var(--o);border-color:var(--o);color:#fff}
+.rd-chip span{font-size:11px;opacity:.75;font-weight:600}
+.rd-fbar{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+.rd-fbtn{height:32px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.rd-fbtn.on{border-color:var(--o);color:var(--od)}
+.rd-act{height:30px;padding:0 10px;border-radius:20px;background:var(--peach);border:1px solid var(--peachb);color:var(--od);font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
+.rd-sort{margin-inline-start:auto;position:relative;display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.rd-sort select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink);padding:4px 0 4px 2px;cursor:pointer}
+.rd-fpanel{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.rd-fpanel h6{margin:0 0 8px;font-size:12.5px;font-weight:800;color:var(--mut)}
+.rd-fpanel .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.rd-fpanel .row:last-child{margin-bottom:0}
+.rd-count{margin:12px 0 0;font-size:12.5px;color:var(--mut);font-weight:700}
+.rd-tip{margin-top:10px;display:flex;gap:10px;align-items:flex-start;background:var(--tealL);border:1px solid #BFE6E4;border-radius:12px;padding:10px 12px;color:var(--teal)}
+.rd-tip b{display:block;font-size:12.5px;font-weight:800}.rd-tip span{font-size:11.5px;font-weight:600;color:#2F6F6E}
+.rd-tip svg{flex:none;margin-top:1px}
+.rd-shop .rd-grid{margin-top:12px}
+.rd-more{display:block;width:100%;margin:16px 0 0;height:44px;border-radius:12px;border:1.5px solid var(--o);background:#fff;color:var(--o);font-size:14px;font-weight:800}
+.rd-empty{text-align:center;padding:50px 10px;color:var(--mut);font-weight:700;font-size:14px}
+.rd-empty svg{color:#c9c2ba;margin-bottom:10px}
+.rd-empty a{color:var(--wa) !important;font-weight:800}
+.rd-shop h1{display:none}
+@media (min-width:900px){
+  .rd-shop{padding:0}
+  .rd-fpanel{display:flex;gap:48px;flex-wrap:wrap;padding:16px 20px}
+  .rd-fpanel .row{margin-bottom:0}
+  .rd-shop h1{display:block;margin:28px 0 0;font-size:28px;font-weight:800}
+  .rd-chips{margin:14px 0 0;padding:0;flex-wrap:wrap;overflow:visible}
+  .rd-chip{height:38px;font-size:14px;padding:0 18px}
+  .rd-fbtn{height:36px;font-size:13.5px}.rd-sort,.rd-sort select{font-size:14px}
+  .rd-count{font-size:14px}
+  .rd-tip{padding:12px 16px}.rd-tip b{font-size:14px}.rd-tip span{font-size:13px}
+  .rd-shop .rd-grid{grid-template-columns:repeat(4,1fr);margin-top:16px}
+  .rd-more{width:auto;padding:0 40px;margin:24px auto 0}
+}
+@media (min-width:1100px){.rd-shop .rd-grid{grid-template-columns:repeat(5,1fr)}}
+`;
+
+export function RShop({ products, navigate, onAdd, kit, initialCat, initialSearch }) {
+  const cat = initialCat || "all";
+  const search = (initialSearch || "").trim();
+  const [sub, setSub] = useState(null);
+  const [volts, setVolts] = useState([]);
+  const [brushless, setBrushless] = useState(false);
+  const [inStock, setInStock] = useState(false);
+  const [sort, setSort] = useState("top");
+  const [panel, setPanel] = useState(false);
+  const [ranked, setRanked] = useState([]);
+  const [shown, setShown] = useState(0);
+  const step = typeof window !== "undefined" && window.innerWidth >= 900 ? 20 : 12;
+
+  useEffect(() => { rdRanked(kit).then(setRanked); }, []);
+  // A new category or search starts clean.
+  useEffect(() => { setSub(null); setVolts([]); setBrushless(false); setInStock(false); setPanel(false); setShown(0); }, [cat, search]);
+
+  const inCat = useMemo(() => products.filter(p => {
+    const cats = Array.isArray(p.categories) ? p.categories : [];
+    if (cat === "all" || cat === "new") return true;
+    if (cat === "offers") return p.is_offer && Number(p.offer_price) > 0;
+    return p.category === cat || cats.includes(cat);
+  }), [products, cat]);
+
+  const base = useMemo(() => {
+    if (!search) return inCat;
+    const words = rdNorm(search).split(/\s+/).filter(Boolean);
+    return inCat.filter(p => {
+      const hay = rdNorm(`${p.web_name || ""} ${p.name || ""} ${p.code || ""} ${p.brand || ""}`);
+      return words.every(w => hay.includes(w));
+    });
+  }, [inCat, search]);
+
+  const subs = (SUBS[cat] || []).map(([label, fn]) => ({ label, fn, n: base.filter(fn).length })).filter(s => s.n > 0);
+  const voltOpts = [...new Set(base.map(rdVolt).filter(Boolean))].sort((a, b) => parseInt(a) - parseInt(b));
+  const brushCount = base.filter(isBrushless).length;
+
+  let items = base;
+  const subDef = subs.find(s => s.label === sub);
+  if (subDef) items = items.filter(subDef.fn);
+  if (volts.length) items = items.filter(p => volts.includes(rdVolt(p)));
+  if (brushless) items = items.filter(isBrushless);
+  if (inStock) items = items.filter(kit.canOrder);
+  if (sort === "price_asc") items = [...items].sort((a, b) => rdPrice(a) - rdPrice(b));
+  else if (sort === "price_desc") items = [...items].sort((a, b) => rdPrice(b) - rdPrice(a));
+  else {
+    // Best sellers first, then everything else; sold-out items go last.
+    items = kit.sortTopSelling(items, kit.PINNED_TOP_SELLING, ranked);
+    items = [...items.filter(kit.canOrder), ...items.filter(p => !kit.canOrder(p))];
+  }
+
+  const limit = shown || step;
+  const visible = items.slice(0, limit);
+  const rest = items.length - visible.length;
+  const activeCount = volts.length + (brushless ? 1 : 0) + (inStock ? 1 : 0);
+  const toggleVolt = (v) => setVolts(vs => vs.includes(v) ? vs.filter(x => x !== v) : [...vs, v]);
+  const show20Tip = cat === "battery" || (cat === "garden" && voltOpts.includes("20V"));
+
+  return (
+    <div className="rd rd-wrap">
+      <style>{RD_SHOP_CSS}</style>
+      <div className="rd-shop">
+        <h1>{rdCatLabel(cat, search)}{search ? `: "${search}"` : ""}</h1>
+
+        {subs.length > 1 && (
+          <div className="rd-chips" role="tablist">
+            <button className={`rd-chip${!sub ? " on" : ""}`} onClick={() => { setSub(null); setShown(0); }}>الكل</button>
+            {subs.map(s => (
+              <button key={s.label} className={`rd-chip${sub === s.label ? " on" : ""}`} onClick={() => { setSub(sub === s.label ? null : s.label); setShown(0); }}>
+                {s.label} <span>{s.n}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        <div className="rd-fbar">
+          <button className={`rd-fbtn${panel || activeCount ? " on" : ""}`} onClick={() => setPanel(v => !v)} aria-expanded={panel}>
+            <RIcon n="filter" s={15}/> فلتر{activeCount ? ` (${activeCount})` : ""}
+          </button>
+          {volts.map(v => <button key={v} className="rd-act" onClick={() => toggleVolt(v)}>{v.replace("V", " فولت")} <RIcon n="x" s={13}/></button>)}
+          {brushless && <button className="rd-act" onClick={() => setBrushless(false)}>براشليس <RIcon n="x" s={13}/></button>}
+          {inStock && <button className="rd-act" onClick={() => setInStock(false)}>المتوفر بس <RIcon n="x" s={13}/></button>}
+          <label className="rd-sort">
+            <RIcon n="sort" s={15}/>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="الترتيب">
+              <option value="top">الأكثر طلباً</option>
+              <option value="price_asc">السعر: الأقل الأول</option>
+              <option value="price_desc">السعر: الأعلى الأول</option>
+            </select>
+          </label>
+        </div>
+
+        {panel && (
+          <div className="rd-fpanel">
+            {voltOpts.length > 0 && (<div>
+              <h6>الفولت</h6>
+              <div className="row">{voltOpts.map(v => <button key={v} className={`rd-chip${volts.includes(v) ? " on" : ""}`} onClick={() => toggleVolt(v)}>{v.replace("V", " فولت")}</button>)}</div>
+            </div>)}
+            {brushCount > 0 && (<div>
+              <h6>الموتور</h6>
+              <div className="row"><button className={`rd-chip${brushless ? " on" : ""}`} onClick={() => setBrushless(b => !b)}>براشليس <span>{brushCount}</span></button></div>
+            </div>)}
+            <div>
+              <h6>التوفر</h6>
+              <div className="row"><button className={`rd-chip${inStock ? " on" : ""}`} onClick={() => setInStock(s => !s)}>المتوفر بس</button></div>
+            </div>
+          </div>
+        )}
+
+        <div className="rd-count">{items.length} منتج{search ? ` لـ "${search}"` : ""}</div>
+
+        {show20Tip && (
+          <div className="rd-tip">
+            <RIcon n="zap" s={18}/>
+            <div><b>كل عدة 20 فولت من TOTAL بتشتغل على نفس البطارية</b><span>عندك بطارية؟ اشتري العدة التانية وشغّلها على نفس البطارية والشاحن.</span></div>
+          </div>
+        )}
+
+        {items.length === 0 ? (
+          <div className="rd-empty">
+            <RIcon n="search" s={40}/>
+            <div>مفيش منتجات مطابقة{search ? ` لـ "${search}"` : ""}.</div>
+            <div style={{ marginTop: 8 }}>دوّر بكلمة تانية، أو <a href={kit.WHATSAPP_LINK} target="_blank" rel="noreferrer">اسألنا على واتساب</a> ونلاقيهالك.</div>
+          </div>
+        ) : (
+          <div className="rd-grid">{visible.map(p => <RProductCard key={p.id} p={p} kit={kit} navigate={navigate} onAdd={onAdd}/>)}</div>
+        )}
+
+        {rest > 0 && <button className="rd-more" onClick={() => setShown(limit + step)}>عرض {Math.min(rest, step)} منتجات كمان</button>}
+      </div>
+    </div>
   );
 }
