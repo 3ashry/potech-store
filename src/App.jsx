@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, Fragment } from "react";
+import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter } from "./redesign.jsx";
 
 const SB_URL = "https://wljxplbcfoorqpoflcdz.supabase.co";
 const SB_KEY = "sb_publishable_zsHh-eOarHI7BSGtuP6WWQ_PQ4ACoHG";
@@ -3675,6 +3676,7 @@ export default function App() {
   const [dark, setDark] = useState(false);
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [wishlist, setWishlist] = useState([]);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [page, setPage] = useState("home");
@@ -3858,6 +3860,12 @@ window.history.pushState({ page: "cart" }, "", "/cart");
     products, onAdd: addToCart, navigate, showToast,
     onWish: toggleWish, isWished,
   };
+  // Helpers handed to the redesign components (src/redesign.jsx).
+  const rdKit = { sb, optimizeImg, canOrder, sortTopSelling, PINNED_TOP_SELLING, WHATSAPP_LINK };
+  const openCart = () => { setCartOpen(true); window.history.pushState({page:"cart"},"","/cart"); window.fbq?.('track','CustomEvent',{event_name:'ViewCart',num_items:cartCount,value:cartTotal,currency:'EGP'}); };
+  const goBack = () => { if (window.history.length > 1) window.history.back(); else navigate("home"); };
+  // Pages with their own sticky bottom bar don't get the bottom navigation.
+  const showBottomNav = !["product", "checkout", "confirmation"].includes(page);
 
   if(comingSoon && !isAdmin) return (
     <>
@@ -3877,15 +3885,15 @@ window.history.pushState({ page: "cart" }, "", "/cart");
 
   return (
     <>
-      <style>{CSS}</style>
-      <div className={`header-stack ${scrolled ? "compact" : ""}`}>
-        <SiteHeader
-          cartCount={cartCount} cartTotal={cartTotal} onCart={()=>{setCartOpen(true);window.history.pushState({page:"cart"},"","/cart");window.fbq?.('track','CustomEvent',{event_name:'ViewCart',num_items:cartCount,value:cartTotal,currency:'EGP'});}}
-          dark={dark} setDark={setDark} navigate={navigate} logoSrc={logoSrc}
-          wishCount={wishCount} onWishlist={()=>setWishlistOpen(true)}
-        />
-        <FlashCountdownBanner settings={settings} page={page} navigate={navigate}/>
+      <style>{CSS + RD_CSS}</style>
+      <div className="rd">
+        <RHeader variant={page === "home" ? "home" : "inner"} cartCount={cartCount} onCart={openCart}
+          onAccount={() => navigate("orders")} onMenu={() => setMenuOpen(true)}
+          onBack={(to) => (to === "home" ? navigate("home") : goBack())}
+          onSearch={(q) => navigate("shop", { search: q })}/>
       </div>
+      <FlashCountdownBanner settings={settings} page={page} navigate={navigate}/>
+      <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} navigate={navigate} products={products}/>
       {productsStatus === "error" && !products.length && (
         <div style={{margin:"16px",padding:"16px",border:"1px solid var(--line)",borderRadius:10,background:"var(--bg-2)",textAlign:"center"}}>
           <div style={{fontWeight:800,marginBottom:6}}>تعذر تحميل المنتجات بسبب ضعف الاتصال</div>
@@ -3893,24 +3901,7 @@ window.history.pushState({ page: "cart" }, "", "/cart");
         </div>
       )}
 
-      {page==="home" && (
-        <>
-          <HeroA settings={settings} navigate={navigate} onUpdateSettings={updateSettings} showToast={showToast} editMode={editMode}/>
-          {/* Daily Offers section hidden on the home page for now — re-enable by uncommenting: */}
-          {/* <OffersSection {...sharedProps}/> */}
-          <TopSellingSection {...sharedProps}/>
-          <CategoriesSection products={products} navigate={navigate} settings={settings} onUpdateSettings={updateSettings} showToast={showToast} editMode={editMode}/>
-          <DealBanners settings={settings} onUpdateSettings={updateSettings} showToast={showToast} editMode={editMode} navigate={navigate}/>
-          <CombosSection {...sharedProps}/>
-          <CategoryRail catId="battery" num="04a" eyebrow="CORDLESS POWER" title="أدوات البطارية" desc="أحدث موديلات الدريلات والمناشير والمفاتيح اللاسلكية — بطاريات ليثيوم عالية الأداء وضمان الوكيل ٦ أشهر." pinnedCodes={PINNED_BATTERY} {...sharedProps}/>
-          <GardenBanner settings={settings} onUpdateSettings={updateSettings} showToast={showToast} editMode={editMode} navigate={navigate}/>
-          <CategoryRail catId="electric" num="04b" eyebrow="CORDED POWER" title="الأدوات الكهربائية" desc="آلات كهربائية للنجارة والحدادة والديكور — قوة مستمرة، أداء احترافي، موثوقية الاستخدام اليومي في الورش والمواقع." pinnedCodes={PINNED_ELECTRIC} {...sharedProps}/>
-          <Section id="new" num="05" eyebrow="NEW ARRIVALS" title="وصل حديثاً" cta={{label:"عرض كل الجديد",fn:()=>navigate("shop",{category:"new"})}}>
-            <Carousel>{products.slice(-8).reverse().map(p=><ProductCard key={p.id} p={p} onAdd={addToCart} onNavigate={navigate} onWish={toggleWish} isWished={isWished(p.id)}/>)}</Carousel>
-          </Section>
-          <ReviewsSection/>
-        </>
-      )}
+      {page==="home" && <RHome products={products} settings={settings} navigate={navigate} onAdd={addToCart} kit={rdKit}/>}
       {page==="shop" && <ShopPage {...sharedProps} initialCat={pageData?.category} initialSearch={pageData?.search}/>}
       {page==="product" && pageData?.product && <ProductDetailPage product={pageData.product} onAdd={addToCart} products={products} navigate={navigate} onWish={toggleWish} isWished={isWished}/>}
       {page==="checkout" && <CheckoutPage cart={cart} navigate={navigate} setCart={setCart} products={products} setProducts={setProducts} showToast={showToast}/>}
@@ -3920,7 +3911,8 @@ window.history.pushState({ page: "cart" }, "", "/cart");
       {page==="info" && <InfoPage pageKey={pageData} navigate={navigate}/>}
       {page==="contact" && <ContactPage navigate={navigate}/>}
 
-      <SiteFooter logoSrc={logoSrc} navigate={navigate}/>
+      <RFooter navigate={navigate}/>
+      {showBottomNav && <div className="rd"><BottomNav page={page} cartCount={cartCount} navigate={navigate} onCart={openCart} whatsappLink={WHATSAPP_LINK}/></div>}
 
       <CartDrawer open={cartOpen} items={cart} onClose={()=>{
         // Close the drawer AND strip /cart from the URL without pushing a new
@@ -3958,6 +3950,7 @@ window.history.pushState({ page: "cart" }, "", "/cart");
       {!comingSoon && (
         <a
           href={WHATSAPP_LINK}
+        className="rd-wa-float"
         target="_blank"
         rel="noreferrer"
         aria-label="WhatsApp"
