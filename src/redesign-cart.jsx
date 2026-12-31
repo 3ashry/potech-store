@@ -290,3 +290,123 @@ select.rd-in{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w
   .rd-cof2 .rd-cof{margin-bottom:12px}
 }
 `;
+
+// ── Confirmation (phase 6) ───────────────────────────────────────────────
+// Shown right after "أكّد الطلب". The WhatsApp preview mirrors the real
+// order_confirmation template that the admin's wa-cron sends (at least 6
+// hours after the order), so no timing here promises minutes.
+const RD_CONFIRM_CSS = RD_STEPS_CSS + `
+.rd-ok{max-width:640px;margin:0 auto;padding:16px 14px 24px}
+.rd-okhead{text-align:center;padding:10px 0 16px}
+.rd-okhead .b{width:68px;height:68px;border-radius:50%;background:var(--wa);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 0 0 8px var(--waL)}
+.rd-okhead h1{margin:0;font-size:21px;font-weight:800;line-height:1.5}
+.rd-okhead p{margin:4px 0 0;font-size:13px;color:#777;font-weight:600}
+.rd-okcode{display:inline-flex;align-items:center;gap:6px;margin-top:10px;background:#fff;border:1.5px dashed var(--o);border-radius:10px;padding:6px 14px;font-size:16px;font-weight:800;direction:ltr;letter-spacing:.5px}
+.rd-okcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.rd-okcard h3{margin:0 0 6px;font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rd-okcard h3 svg{color:var(--wa)}
+.rd-okcard .sub{font-size:12.5px;color:#666;font-weight:600;line-height:1.6}
+.rd-okcard .sub b{direction:ltr;display:inline-block;color:var(--ink)}
+.rd-wachat{margin-top:12px;background:#ECE5DD;border-radius:12px;padding:12px}
+.rd-wabub{background:#fff;border-radius:0 10px 10px 10px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.7;color:#222;max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.rd-wabub b{font-weight:800}
+.rd-wabub .ft{color:#888;font-size:11px;margin-top:6px}
+.rd-wabtn{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;max-width:92%}
+.rd-wabtn span{background:#fff;border-radius:8px;text-align:center;padding:7px;font-size:12px;font-weight:800;color:#0B84C6}
+.rd-okfb{margin-top:10px;font-size:12px;color:#777;font-weight:600}
+.rd-okfb a{color:var(--wa) !important;font-weight:800}
+.rd-tl{list-style:none;margin:6px 0 0;padding:0}
+.rd-tl li{position:relative;display:flex;gap:10px;padding-bottom:14px}
+.rd-tl li:last-child{padding-bottom:0}
+.rd-tl li:not(:last-child)::after{content:"";position:absolute;right:11px;top:24px;bottom:2px;width:2px;background:var(--line)}
+.rd-tl li.done:not(:last-child)::after{background:var(--wa)}
+.rd-tl i{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #d6cfc6;background:#fff;display:flex;align-items:center;justify-content:center;color:#fff;font-style:normal}
+.rd-tl li.done i{background:var(--wa);border-color:var(--wa)}
+.rd-tl b{display:block;font-size:13.5px;font-weight:800}
+.rd-tl span{font-size:12px;color:#777;font-weight:600}
+.rd-cash{display:flex;gap:10px;align-items:center;background:var(--peach);border:1.5px solid var(--o);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.rd-cash svg{flex:none;color:var(--od)}
+.rd-cash b{display:block;font-size:14.5px;font-weight:800}
+.rd-cash span{font-size:12px;font-weight:700;color:#7A3410}
+.rd-okbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.rd-okbtns button,.rd-okbtns a{height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:800;border:0}
+.rd-okbtns button{background:var(--o);color:#fff}
+.rd-okbtns a{background:var(--waL);color:var(--wa) !important;border:1.5px solid var(--wa)}
+@media (min-width:900px){
+  .rd-ok{padding:28px 24px 32px}
+  .rd-okhead h1{font-size:26px}
+  .rd-okcard{padding:20px}
+}
+`;
+
+export function RConfirmation({ order, navigate, kit }) {
+  const o = order || {};
+  const fast = ["القاهرة", "الجيزة", "الإسكندرية"].includes(o.city);
+  const eta = o.city ? (fast ? "يومين" : "3–4 أيام") : "يومين للقاهرة والجيزة والإسكندرية · 3–4 أيام لباقي المحافظات";
+  const items = Array.isArray(o.items) ? o.items : [];
+  const first = String(o.customerName || "").trim().split(/\s+/)[0] || "";
+  const waHelp = `https://wa.me/${kit.WHATSAPP_NUMBER}?text=${encodeURIComponent(`مرحبا، بخصوص طلبي رقم ${o.orderCode || ""}`)}`;
+
+  if (!o.orderCode) return (
+    <div className="rd rd-ok" style={{ textAlign: "center", padding: "70px 20px" }}>
+      <style>{RD_CONFIRM_CSS}</style>
+      <b style={{ fontSize: 18 }}>مفيش طلب لعرضه</b>
+      <div className="rd-okbtns" style={{ maxWidth: 360, margin: "16px auto 0" }}>
+        <button onClick={() => navigate("shop")}>تصفح المنتجات</button>
+        <a href={kit.WHATSAPP_LINK} target="_blank" rel="noreferrer"><RIcon n="chat" s={17}/> واتساب</a>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="rd">
+      <style>{RD_CONFIRM_CSS}</style>
+      <RSteps step={4}/>
+      <div className="rd-ok">
+        <div className="rd-okhead">
+          <div className="b"><RIcon n="check" s={34}/></div>
+          <h1>طلبك وصلنا{first ? ` يا ${first}` : ""}!</h1>
+          <p>رقم طلبك</p>
+          <div className="rd-okcode">{o.orderCode}</div>
+        </div>
+
+        <div className="rd-okcard">
+          <h3><RIcon n="chat" s={18}/> هيوصلك تأكيد على واتساب</h3>
+          <div className="sub">هنبعتلك رسالة على رقم <b>{o.phone}</b> فيها تفاصيل طلبك. اضغط «تأكيد الطلب» في الرسالة عشان نبدأ نجهزه.</div>
+          <div className="rd-wachat" aria-hidden="true">
+            <div className="rd-wabub">
+              أهلاً يا {first || "…"}، شكراً لطلبك من Protech، طلبك وصلنا.<br/>
+              <b>رقم الطلب:</b> {o.orderCode}<br/>
+              {items.length > 0 && <><b>المنتجات:</b> {items.map(i => `${i.name} × ${i.qty}`).join("، ")}<br/></>}
+              <b>الإجمالي:</b> {rdMoney(o.total)} جنيه شامل الشحن (الدفع عند الاستلام)
+              <div className="ft">تقدر تفتح الشحنة وتعاينها قبل الدفع</div>
+            </div>
+            <div className="rd-wabtn"><span>تأكيد الطلب</span><span>الغاء الطلب</span></div>
+          </div>
+          <div className="rd-okfb">مجتلكش الرسالة خلال 24 ساعة؟ <a href={waHelp} target="_blank" rel="noreferrer">كلمنا على واتساب</a></div>
+        </div>
+
+        <div className="rd-okcard">
+          <h3 style={{ marginBottom: 10 }}>الخطوات الجاية</h3>
+          <ul className="rd-tl">
+            <li className="done"><i><RIcon n="check" s={13}/></i><div><b>الطلب وصلنا</b><span>رقم الطلب {o.orderCode}</span></div></li>
+            <li><i/><div><b>تأكّد الطلب على واتساب</b><span>بزرار «تأكيد الطلب» في الرسالة</span></div></li>
+            <li><i/><div><b>بنجهز طلبك</b><span>ونسلمه لشركة الشحن</span></div></li>
+            <li><i/><div><b>اتشحن</b><span>هنبعتلك رقم الشحنة على واتساب عشان تتابعها</span></div></li>
+            <li><i/><div><b>يوصلك خلال {eta}</b><span>{o.city ? `${o.city} · ` : ""}المندوب هيكلمك قبل ما يوصل</span></div></li>
+          </ul>
+        </div>
+
+        <div className="rd-cash">
+          <RIcon n="cash" s={26}/>
+          <div><b>جهّز {rdMoney(o.total)} ج.م كاش</b><span>افتح الشنطة وعاين العدة الأول، وبعدين ادفع للمندوب</span></div>
+        </div>
+
+        <div className="rd-okbtns">
+          <button onClick={() => navigate("shop")}>كمّل تسوّق</button>
+          <a href={waHelp} target="_blank" rel="noreferrer"><RIcon n="chat" s={17}/> واتساب</a>
+        </div>
+      </div>
+    </div>
+  );
+}

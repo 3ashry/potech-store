@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, Fragment } from "react";
 import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter, RShop, rdCatLabel, RIcon, rdMoney } from "./redesign.jsx";
 import { RProduct } from "./redesign-product.jsx";
-import { RCart, RSteps, RD_CHECKOUT_CSS } from "./redesign-cart.jsx";
+import { RCart, RSteps, RD_CHECKOUT_CSS, RConfirmation } from "./redesign-cart.jsx";
 
 const SB_URL = "https://wljxplbcfoorqpoflcdz.supabase.co";
 const SB_KEY = "sb_publishable_zsHh-eOarHI7BSGtuP6WWQ_PQ4ACoHG";
@@ -2766,8 +2766,10 @@ const grand = total + shipping - promoDiscount;
       }, { eventID: code });
       logAnalytics('order_confirmed');
       setCart([]);
-      sessionStorage.setItem("protech_order", JSON.stringify({orderCode:code,customerName:form.name,phone:form.phone,total:grand,city:form.city}));
-navigate("confirmation",{orderCode:code,customerName:form.name,phone:form.phone,total:grand,city:form.city});
+      const confirmed = {orderCode:code,customerName:form.name,phone:form.phone,total:grand,city:form.city,
+        items: cart.map(i=>({ code:i.code, name:i.web_name||i.name, qty:i.qty }))};
+      try { sessionStorage.setItem("protech_order", JSON.stringify(confirmed)); } catch {}
+      navigate("confirmation", confirmed);
     } catch(e) {
       console.error('order submit failed:', e);
       const raw = String(e?.message || '');
@@ -3927,7 +3929,7 @@ const navigate = (p, data=null) => {
         onBack={(to) => (to === "home" ? navigate("home") : goBack())}
         onSearch={(q) => navigate("shop", { search: q })}
         navigate={navigate} activeCat={page === "shop" ? (pageData?.category || null) : null} whatsappLink={WHATSAPP_LINK}
-        title={page === "shop" ? rdCatLabel(pageData?.category, pageData?.search) : page === "checkout" ? "إتمام الطلب" : undefined}
+        title={page === "shop" ? rdCatLabel(pageData?.category, pageData?.search) : page === "checkout" ? "إتمام الطلب" : page === "confirmation" ? "تم الطلب" : undefined}
         searchable={page === "shop"} searchValue={page === "shop" ? (pageData?.search || "") : ""}/>
       <FlashCountdownBanner settings={settings} page={page} navigate={navigate}/>
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} navigate={navigate} products={products}/>
@@ -3942,7 +3944,7 @@ const navigate = (p, data=null) => {
       {page==="shop" && <RShop products={products} navigate={navigate} onAdd={addToCart} kit={rdKit} initialCat={pageData?.category} initialSearch={pageData?.search}/>}
       {page==="product" && pageData?.product && <RProduct product={pageData.product} products={products} settings={settings} navigate={navigate} onAdd={addToCart} kit={rdKit}/>}
       {page==="checkout" && <CheckoutPage cart={cart} navigate={navigate} setCart={setCart} products={products} setProducts={setProducts} showToast={showToast}/>}
-      {page==="confirmation" && <ConfirmationPage pageData={pageData} navigate={navigate}/>}
+      {page==="confirmation" && <RConfirmation order={pageData?.orderCode ? pageData : (()=>{ try { return JSON.parse(sessionStorage.getItem("protech_order")); } catch { return null; } })()} navigate={navigate} kit={rdKit}/>}
       {page==="orders" && <OrdersPage navigate={navigate}/>}
       {page==="flash" && <FlashOffersPage products={products} settings={settings} onAdd={addToCart} navigate={navigate} onWish={toggleWish} isWished={isWished}/>}
       {page==="info" && <InfoPage pageKey={pageData} navigate={navigate}/>}
