@@ -223,8 +223,8 @@ body.rd-body{background:#FAF8F5}
   .rd-nav,.rd-navpad{display:none}
   .rd-hdr{padding:8px 24px 12px}
   /* laptop: logo on the right and bigger; menu/back + account + cart on the left */
-  .rd-hrow{height:56px;gap:10px}
-  .rd-hrow .rd-logo{position:static;transform:none;height:42px}
+  .rd-hrow{height:62px;gap:10px}
+  .rd-hrow .rd-logo{position:static;transform:none;height:52px}
   .rd-hrow > a{order:0}
   .rd-hrow .rd-icons{order:1;margin-inline-start:auto}
   .rd-hrow > .rd-ib{order:2}
@@ -234,6 +234,8 @@ body.rd-body{background:#FAF8F5}
   .rd-hero,.rd-p20{margin-left:24px;margin-right:24px;width:calc(100% - 48px)}
   .rd-rate,.rd-help{margin-left:24px;margin-right:24px}
   .rd-hero{min-height:220px;padding:24px}.rd-hero h2{font-size:26px}.rd-hero img{max-height:190px}
+  .rd-p20{min-height:190px;padding:22px 24px}.rd-p20 h4{font-size:22px}.rd-p20 .rd-pp{font-size:14px}.rd-p20 .rd-pp b{font-size:24px}
+  .rd-p20 img{max-height:150px;max-width:30%;left:40px}
   .rd-cg{grid-template-columns:repeat(8,1fr)}
   .rd-cgc{width:84px;height:84px}.rd-cgc img{max-width:62px;max-height:60px}
   .rd-grid{grid-template-columns:repeat(4,1fr);gap:14px}
