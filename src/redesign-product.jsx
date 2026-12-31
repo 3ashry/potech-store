@@ -182,9 +182,10 @@ export function RProduct({ product, products, settings, navigate, onAdd, kit }) 
   const st = rdStock(product);
   const orderable = kit.canOrder(product);
   const maxQty = Number(product.qty || 0) > 0 ? Number(product.qty) : 20;
+  // add_qty = pieces to add (product.qty is the stock count).
   const cartItem = variant
-    ? { ...product, name: `${product.name} — ${variant.name}`, price: Number(variant.price), offer_price: null, is_offer: false, variant_name: variant.name, qty }
-    : { ...product, qty };
+    ? { ...product, name: `${product.name} — ${variant.name}`, price: Number(variant.price), offer_price: null, is_offer: false, variant_name: variant.name, add_qty: qty }
+    : { ...product, add_qty: qty };
   const buyNowOnly = kit.BUY_NOW_ONLY_CODES?.has(code);
   const add = () => onAdd(cartItem);
   const buyNow = () => { onAdd(cartItem); navigate("checkout"); };

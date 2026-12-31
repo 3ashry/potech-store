@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, Fragment } from "react";
 import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter, RShop, rdCatLabel } from "./redesign.jsx";
 import { RProduct } from "./redesign-product.jsx";
+import { RCart } from "./redesign-cart.jsx";
 
 const SB_URL = "https://wljxplbcfoorqpoflcdz.supabase.co";
 const SB_KEY = "sb_publishable_zsHh-eOarHI7BSGtuP6WWQ_PQ4ACoHG";
@@ -3838,19 +3839,31 @@ const navigate = (p, data=null) => {
     showToast(next.enabled ? "الموقع الآن في وضع Coming Soon" : "الموقع منشور الآن 🚀");
   };
 
+  // Adds p to the cart. p.add_qty (from the product page quantity picker) is
+  // the number of pieces to add; cards and other callers add one. (p.qty on a
+  // catalogue product is its stock count, never the amount to add.)
+  const putInCart = (p) => {
+    const n = Math.max(1, parseInt(p.add_qty, 10) || 1);
+    const { add_qty, ...item } = p;
+    setCart(c=>{ const ex=c.find(i=>i.id===p.id); if(ex) return c.map(i=>i.id===p.id?{...i,qty:i.qty+n}:i); return [...c,{...item,qty:n}]; });
+    return n;
+  };
+  const trackAdd = (p, n) => window.fbq?.('track', 'AddToCart', {
+    content_ids: [p.id],
+    content_name: p.name,
+    content_type: 'product',
+    value: Number(p.is_offer && p.offer_price ? p.offer_price : p.price) * n || 0,
+    currency: 'EGP',
+  });
   const addToCart = (p) => {
-    setCart(c=>{ const ex=c.find(i=>i.id===p.id); if(ex) return c.map(i=>i.id===p.id?{...i,qty:i.qty+1}:i); return [...c,{...p,qty:1}]; });
+    const n = putInCart(p);
     setCartOpen(true);
-window.history.pushState({ page: "cart" }, "", "/cart");
-    window.fbq?.('track', 'AddToCart', {
-      content_ids: [p.id],
-      content_name: p.name,
-      content_type: 'product',
-      value: Number(p.is_offer && p.offer_price ? p.offer_price : p.price) * (p.qty || 1) || 0,
-      currency: 'EGP',
-    });
+    if (window.location.pathname !== "/cart") window.history.pushState({ page: "cart" }, "", "/cart");
+    trackAdd(p, n);
     showToast("تمت الإضافة للسلة ✓", "success", 1200);
   };
+  // Add from inside the open cart ("ناقصك حاجة؟"): no reopen, no new history entry.
+  const addQuiet = (p) => { const n = putInCart(p); trackAdd(p, n); showToast("تمت الإضافة للسلة ✓", "success", 1200); };
   const inc = id => setCart(c=>c.map(i=>i.id===id?{...i,qty:i.qty+1}:i));
   const dec = id => setCart(c=>c.map(i=>i.id===id?{...i,qty:Math.max(1,i.qty-1)}:i));
   const remove = id => setCart(c=>c.filter(i=>i.id!==id));
@@ -3917,15 +3930,15 @@ window.history.pushState({ page: "cart" }, "", "/cart");
       <RFooter navigate={navigate} whatsappLink={WHATSAPP_LINK} fbPage={settings?.fb_page_url?.value || null}/>
       {showBottomNav && <div className="rd"><BottomNav page={page} cartCount={cartCount} navigate={navigate} onCart={openCart} whatsappLink={WHATSAPP_LINK}/></div>}
 
-      <CartDrawer open={cartOpen} items={cart} onClose={()=>{
+      <RCart open={cartOpen} items={cart} onClose={()=>{
         // Close the drawer AND strip /cart from the URL without pushing a new
         // history entry. Using history.back() here caused a popstate/state
         // race on iOS that reopened the drawer on the first tap.
         setCartOpen(false);
         if (window.location.pathname === "/cart") {
-          try { window.history.replaceState({}, "", "/"); } catch(_) {}
+          try { window.history.replaceState({ page }, "", buildUrl(page, pageData)); } catch(_) {}
         }
-      }} onInc={inc} onDec={dec} onRemove={remove} navigate={navigate} products={products} onAdd={(p)=>{ addToCart(p); showToast("تمت الإضافة للسلة ✓", "success", 1200); }}/>
+      }} onInc={inc} onDec={dec} onRemove={remove} onAddQuiet={addQuiet} navigate={navigate} products={products} kit={rdKit}/>
       <WishlistDrawer
         open={wishlistOpen}
         items={wishlist}

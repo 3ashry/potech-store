@@ -50,6 +50,7 @@ const P = {
   x: <><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>,
   filter: <><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></>,
   minus: <><path d="M5 12h14"/></>,
+  trash: <><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6"/><path d="M14 11v6"/></>,
   battery: <><rect x="2" y="7" width="16" height="10" rx="2"/><path d="M22 11v2"/><path d="M6 11v2"/><path d="M10 11v2"/></>,
   plug: <><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></>,
   disc: <><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/></>,
