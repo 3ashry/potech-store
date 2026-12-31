@@ -147,7 +147,9 @@ export function RCart({ open, items, onClose, onInc, onDec, onRemove, onAddQuiet
         <div className="rd-cbody">
           <div>
             {items.map(it => {
-              const img = rdImage(it, kit, 200);
+              // Main product image (images[0]), as on the product page; cut-out as fallback.
+              const main = Array.isArray(it.images) ? it.images.find(Boolean) : null;
+              const img = main ? kit.optimizeImg(main, 200) : rdImage(it, kit, 200);
               return (
                 <div className="rd-citem" key={`${it.id}-${it.variant_name || ""}`}>
                   <div className="im" onClick={() => openProduct(it)}>{img && <img src={img} alt=""/>}</div>
