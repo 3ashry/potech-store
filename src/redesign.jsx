@@ -222,6 +222,13 @@ body.rd-body{background:#FAF8F5}
   .rd-wa-float{display:flex !important}
   .rd-nav,.rd-navpad{display:none}
   .rd-hdr{padding:8px 24px 12px}
+  /* laptop: logo on the right and bigger; menu/back + account + cart on the left */
+  .rd-hrow{height:56px;gap:10px}
+  .rd-hrow .rd-logo{position:static;transform:none;height:42px}
+  .rd-hrow > a{order:0}
+  .rd-hrow .rd-icons{order:1;margin-inline-start:auto}
+  .rd-hrow > .rd-ib{order:2}
+  .rd-hrow .rd-title{position:static;transform:none;order:0}
   .rd-hdr .rd-search{max-width:640px;margin:6px auto 0}
   .rd-sec{padding:6px 24px 4px}
   .rd-hero,.rd-p20{margin-left:24px;margin-right:24px;width:calc(100% - 48px)}
