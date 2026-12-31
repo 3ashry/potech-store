@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, Fragment } from "react";
-import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter } from "./redesign.jsx";
+import { RD_CSS, RHeader, BottomNav, MenuDrawer, RHome, RFooter, RShop, rdCatLabel } from "./redesign.jsx";
 
 const SB_URL = "https://wljxplbcfoorqpoflcdz.supabase.co";
 const SB_KEY = "sb_publishable_zsHh-eOarHI7BSGtuP6WWQ_PQ4ACoHG";
@@ -3890,7 +3890,9 @@ window.history.pushState({ page: "cart" }, "", "/cart");
         onAccount={() => navigate("orders")} onMenu={() => setMenuOpen(true)}
         onBack={(to) => (to === "home" ? navigate("home") : goBack())}
         onSearch={(q) => navigate("shop", { search: q })}
-        navigate={navigate} activeCat={page === "shop" ? (pageData?.category || null) : null} whatsappLink={WHATSAPP_LINK}/>
+        navigate={navigate} activeCat={page === "shop" ? (pageData?.category || null) : null} whatsappLink={WHATSAPP_LINK}
+        title={page === "shop" ? rdCatLabel(pageData?.category, pageData?.search) : undefined}
+        searchable={page === "shop"} searchValue={page === "shop" ? (pageData?.search || "") : ""}/>
       <FlashCountdownBanner settings={settings} page={page} navigate={navigate}/>
       <MenuDrawer open={menuOpen} onClose={() => setMenuOpen(false)} navigate={navigate} products={products}/>
       {productsStatus === "error" && !products.length && (
@@ -3901,7 +3903,7 @@ window.history.pushState({ page: "cart" }, "", "/cart");
       )}
 
       {page==="home" && <RHome products={products} settings={settings} navigate={navigate} onAdd={addToCart} kit={rdKit}/>}
-      {page==="shop" && <ShopPage {...sharedProps} initialCat={pageData?.category} initialSearch={pageData?.search}/>}
+      {page==="shop" && <RShop products={products} navigate={navigate} onAdd={addToCart} kit={rdKit} initialCat={pageData?.category} initialSearch={pageData?.search}/>}
       {page==="product" && pageData?.product && <ProductDetailPage product={pageData.product} onAdd={addToCart} products={products} navigate={navigate} onWish={toggleWish} isWished={isWished}/>}
       {page==="checkout" && <CheckoutPage cart={cart} navigate={navigate} setCart={setCart} products={products} setProducts={setProducts} showToast={showToast}/>}
       {page==="confirmation" && <ConfirmationPage pageData={pageData} navigate={navigate}/>}
